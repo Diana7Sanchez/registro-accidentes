@@ -385,6 +385,20 @@ details[open] {
       </div>
     </div>
 
+    <div class="sub-seccion" style="margin-top:12px;">
+        <label for="estatus">Estatus del incidente</label>
+        <select id="estatus" aria-controls="datos-fecha-atencion" onchange="(function(sel){var box=document.getElementById('datos-fecha-atencion');if(box){box.classList.remove('hidden');box.hidden=false;box.style.display=(sel.value==='Atendido'?'block':'none');}})(this)">
+            <option value="Activo" selected>Activo</option>
+            <option value="Atendido">Atendido</option>
+        </select>
+        <div id="datos-fecha-atencion" style="margin-top:10px; display:none;">
+            <label>Fecha de atención</label>
+            <input type="date" id="fecha_atencion">
+            <label style="margin-top:8px;">Hora de atención</label>
+            <input type="time" id="hora_atencion">
+        </div>
+    </div>
+
     <div class="grid-2">
         <div>
 <label>Carretera</label>
@@ -410,7 +424,7 @@ details[open] {
        <label for="foto_hecho" style="cursor:pointer; margin-left:10px;">📷</label>
     </label>
 
-    <input type="file" id="foto_hecho" accept="image/*" capture="environment" hidden>
+    <input type="file" id="foto_hecho" accept="image/*" hidden>
 <img id="preview_foto" class="hidden" 
      style="margin-top:10px; max-width:100%; border-radius:8px; border:2px solid var(--color-secundario);" />
     <select id="tipohecho" onchange="actualizarHechos()" required>
@@ -502,15 +516,49 @@ details[open] {
         <div id="map"></div>
         <div class="coord-panel">
             <button type="button" class="btn-gps" onclick="getGPS()">📍 OBTENER GPS</button>
-            <label>Latitud</label><input type="text" id="lat" readonly>
-            <label>Longitud</label><input type="text" id="lng" readonly>
+            <label>Latitud</label><input type="number" id="lat" step="any" placeholder="Ej. 19.432608">
+            <label>Longitud</label><input type="number" id="lng" step="any" placeholder="Ej. -99.133209">
+            <button type="button" class="btn-gps" onclick="aplicarCoordenadas()">📌 UBICAR COORDENADAS</button>
+            <small style="display:block; margin:5px 0 10px; color:#ffe8bd;">Puede escribir las coordenadas manualmente y ubicarlas en el mapa.</small>
             <label>Estado</label><input type="text" id="estado" readonly>
             <label>Municipio</label><input type="text" id="municipio">
         </div>
     </div>
 
+    <div class="sub-seccion">
+        <label for="material_peligroso">¿El incidente involucra material peligroso?</label>
+        <select id="material_peligroso" required onchange="toggleMaterialPeligroso(this)">
+            <option value="">Seleccione...</option>
+            <option value="no">No</option>
+            <option value="si">Sí</option>
+        </select>
+
+        <div id="datos-material-peligroso" class="hidden" style="margin-top:12px;">
+            <label for="material_peligroso_tipo">Tipo de material peligroso</label>
+            <select id="material_peligroso_tipo" onchange="toggleMaterialPeligrosoOtro(this)">
+                <option value="">Seleccione el tipo de material...</option>
+                <option value="Clase 1 - Explosivos">Clase 1 - Explosivos</option>
+                <option value="Clase 2 - Gases">Clase 2 - Gases</option>
+                <option value="Clase 3 - Líquidos inflamables">Clase 3 - Líquidos inflamables</option>
+                <option value="Clase 4 - Sólidos inflamables">Clase 4 - Sólidos inflamables</option>
+                <option value="Clase 5 - Sustancias comburentes y peróxidos orgánicos">Clase 5 - Sustancias comburentes y peróxidos orgánicos</option>
+                <option value="Clase 6 - Sustancias tóxicas e infecciosas">Clase 6 - Sustancias tóxicas e infecciosas</option>
+                <option value="Clase 7 - Material radiactivo">Clase 7 - Material radiactivo</option>
+                <option value="Clase 8 - Sustancias corrosivas">Clase 8 - Sustancias corrosivas</option>
+                <option value="Clase 9 - Sustancias y objetos peligrosos diversos">Clase 9 - Sustancias y objetos peligrosos diversos</option>
+                <option value="Otro">Otro</option>
+                <option value="No identificado">No identificado</option>
+            </select>
+
+            <div id="material-peligroso-otro" class="hidden">
+                <label for="material_peligroso_detalle">Especifique el material</label>
+                <input type="text" id="material_peligroso_detalle" placeholder="Describa el material peligroso">
+            </div>
+
+        </div>
+    </div>
+
     <hr>
-    
     <h3>Vehículos e Involucrados</h3>
     <div class="grid-2">
         <div>
@@ -543,6 +591,7 @@ details[open] {
             <option value="mojado">Mojado</option>
             <option value="resbaloso">Resbaloso</option>
             <option value="otros_camino">Otros (camino)</option>
+            <option value="bloqueo_carretero">Bloqueo carretero</option>
         </optgroup>
 
         <!-- VEHÍCULO -->
@@ -573,6 +622,18 @@ details[open] {
 
     <div id="otro-causa" class="hidden">
         <input type="text" id="otra_causa_input" placeholder="Especifique causa">
+    </div>
+    <div id="bloqueo_carretero_div" class="hidden">
+        <label for="bloqueo_tipo">Tipo de bloqueo carretero</label>
+        <select id="bloqueo_tipo" onchange="toggleBloqueoOtro(this)">
+            <option value="">Seleccione...</option>
+            <option value="manifestacion">Manifestación</option>
+            <option value="otro">Otro</option>
+        </select>
+        <div id="bloqueo_otro_div" class="hidden">
+            <label for="bloqueo_otro_texto">Especifique el otro tipo de bloqueo</label>
+            <input type="text" id="bloqueo_otro_texto" placeholder="Describa el bloqueo">
+        </div>
     </div>
 
 </div>
@@ -1070,32 +1131,14 @@ details[open] {
 
 <script>
 
-document.getElementById("foto_hecho").addEventListener("change", async function(e) {
+document.getElementById("foto_hecho").addEventListener("change", function(e) {
     const file = e.target.files[0];
     const preview = document.getElementById("preview_foto");
-
     if (file) {
-        // 👁️ PREVIEW
         const url = URL.createObjectURL(file);
+        preview.onload = () => URL.revokeObjectURL(url);
         preview.src = url;
-
-        preview.onload = () => {
-            URL.revokeObjectURL(url);
-        };
-
         preview.classList.remove("hidden");
-
-        // COMPRIMIR PRIMERO
-const fileComprimido = await comprimirImagen(file);
-
-// LUEGO SUBIR
-const urlPublica = await subirImagen(fileComprimido);
-
-        console.log("Imagen guardada:", urlPublica);
-
-       
-        window.fotoURL = urlPublica;
-
     } else {
         preview.classList.add("hidden");
         preview.src = "";
@@ -1129,9 +1172,13 @@ async function subirImagen(file) {
 
 async function comprimirImagen(file) {
     const img = document.createElement("img");
-    img.src = URL.createObjectURL(file);
-
-    await new Promise(resolve => img.onload = resolve);
+    const objectUrl = URL.createObjectURL(file);
+    img.src = objectUrl;
+    await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+    });
+    URL.revokeObjectURL(objectUrl);
 
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
@@ -1236,15 +1283,50 @@ function dibujarHeridos() {
 
 }
 
+function toggleMaterialPeligroso(sel) {
+    const mostrar = sel.value === "si";
+    const bloque = document.getElementById("datos-material-peligroso");
+    const tipo = document.getElementById("material_peligroso_tipo");
+    bloque.classList.toggle("hidden", !mostrar);
+    tipo.required = mostrar;
+    if (!mostrar) {
+        tipo.value = "";
+        document.getElementById("material_peligroso_detalle").value = "";
+        document.getElementById("material-peligroso-otro").classList.add("hidden");
+    }
+}
+
+function toggleMaterialPeligrosoOtro(sel) {
+    const mostrar = sel.value === "Otro";
+    const bloque = document.getElementById("material-peligroso-otro");
+    const detalle = document.getElementById("material_peligroso_detalle");
+    bloque.classList.toggle("hidden", !mostrar);
+    detalle.required = mostrar;
+    if (!mostrar) detalle.value = "";
+}
+
 function toggleCausaOtro(sel) {
+    const otroCamino = document.getElementById("otro-causa");
+    const bloqueo = document.getElementById("bloqueo_carretero_div");
+    otroCamino.classList.toggle("hidden", sel.value !== "otros_camino");
+    bloqueo.classList.toggle("hidden", sel.value !== "bloqueo_carretero");
 
- document
- .getElementById('otro-causa')
- .classList.toggle(
-    'hidden',
-    sel.value !== 'otros_camino'
- );
+    if (sel.value !== "otros_camino") {
+        document.getElementById("otra_causa_input").value = "";
+    }
+    if (sel.value !== "bloqueo_carretero") {
+        document.getElementById("bloqueo_tipo").value = "";
+        document.getElementById("bloqueo_otro_texto").value = "";
+        document.getElementById("bloqueo_otro_div").classList.add("hidden");
+    }
+}
 
+function toggleBloqueoOtro(sel) {
+    const mostrar = sel.value === "otro";
+    const campoDetalle = document.getElementById("bloqueo_otro_texto");
+    document.getElementById("bloqueo_otro_div").classList.toggle("hidden", !mostrar);
+    campoDetalle.required = mostrar;
+    if (!mostrar) campoDetalle.value = "";
 }
 function toggleCircOtro(sel) { 
     document.getElementById('otro-circ').classList.toggle('hidden', sel.value !== 'otra'); 
@@ -1513,13 +1595,38 @@ document.getElementById('lng_complementaria').value = lng.toFixed(6);
 }
 map.on('click', e => updateLocation(e.latlng.lat, e.latlng.lng));
 
+function aplicarCoordenadas() {
+    const lat = Number(document.getElementById("lat").value);
+    const lng = Number(document.getElementById("lng").value);
+
+    if (document.getElementById("lat").value.trim() === "" ||
+        document.getElementById("lng").value.trim() === "" ||
+        !Number.isFinite(lat) || !Number.isFinite(lng) ||
+        lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+        alert("Verifique las coordenadas. La latitud debe estar entre -90 y 90 y la longitud entre -180 y 180.");
+        return;
+    }
+
+    updateLocation(lat, lng);
+    map.flyTo([lat, lng], 15);
+}
+
 function getGPS() {
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(p => {
+    if (!navigator.geolocation) {
+        alert("Este dispositivo o navegador no permite obtener la ubicación GPS.");
+        return;
+    }
+    navigator.geolocation.getCurrentPosition(
+        p => {
             updateLocation(p.coords.latitude, p.coords.longitude);
             map.flyTo([p.coords.latitude, p.coords.longitude], 15);
-        });
-    }
+        },
+        err => {
+            alert("No fue posible obtener la ubicación GPS. Puede escribir las coordenadas manualmente.");
+            console.error("Error GPS:", err);
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
 } 
 
 async function capturarMapa() {
@@ -2233,7 +2340,78 @@ async function enviarAlertaCorreo(datosAccidente) {
 
 }
 
+let guardandoReporte = false;
+
 async function guardarReporte() {
+    if (guardandoReporte) return;
+
+    const campoMaterial = document.getElementById("material_peligroso");
+    if (!campoMaterial.value) {
+        alert("Indique si el incidente involucra material peligroso.");
+        campoMaterial.focus();
+        return;
+    }
+    if (campoMaterial.value === "si") {
+        const tipoMaterial = document.getElementById("material_peligroso_tipo");
+        const detalleMaterial = document.getElementById("material_peligroso_detalle");
+        if (!tipoMaterial.value) {
+            alert("Seleccione el tipo de material peligroso.");
+            tipoMaterial.focus();
+            return;
+        }
+        if (tipoMaterial.value === "Otro" && !detalleMaterial.value.trim()) {
+            alert("Especifique el material peligroso.");
+            detalleMaterial.focus();
+            return;
+        }
+    }
+
+    const tipoCausa = document.getElementById("tipo_causa").value;
+    const causaSeleccionada = document.getElementById("causa_select").value;
+    if ((tipoCausa === "factores" || tipoCausa === "ambas") &&
+        causaSeleccionada === "bloqueo_carretero") {
+        const tipoBloqueo = document.getElementById("bloqueo_tipo");
+        if (!tipoBloqueo.value) {
+            alert("Seleccione si el bloqueo carretero fue por manifestación u otro motivo.");
+            tipoBloqueo.focus();
+            return;
+        }
+        if (tipoBloqueo.value === "otro" &&
+            !document.getElementById("bloqueo_otro_texto").value.trim()) {
+            alert("Especifique el otro tipo de bloqueo carretero.");
+            document.getElementById("bloqueo_otro_texto").focus();
+            return;
+        }
+    }
+
+    guardandoReporte = true;
+
+    const boton = document.getElementById("btnPrincipal");
+    if (boton) {
+        boton.disabled = true;
+        boton.textContent = "GUARDANDO...";
+        boton.style.opacity = "0.7";
+        boton.style.cursor = "wait";
+    }
+
+    try {
+        await guardarReporteInterno();
+    } catch (error) {
+        console.error("Error inesperado al guardar el reporte:", error);
+        alert("Ocurrió un error al guardar el reporte. Revise la consola para más detalles.");
+    } finally {
+        guardandoReporte = false;
+        if (boton) {
+            const esGN = document.getElementById("supervisa_select").value === "GN";
+            boton.disabled = false;
+            boton.textContent = esGN ? "GENERAR DICTAMEN GN" : "GUARDAR REPORTE";
+            boton.style.opacity = "";
+            boton.style.cursor = "";
+        }
+    }
+}
+
+async function guardarReporteInterno() {
     // 1. Diccionario de traducción para objetos fijos
     const mapaObjetosFijos = {
         arbol: "Árbol", camellon: "Camellón", caseta: "Caseta", poste: "Poste",
@@ -2273,31 +2451,108 @@ let fotoUrl = "";
 
     if (file) {
         try {
-            console.log("Subiendo archivo:", file.name);
-            const extension = file.name.split('.').pop();
-            const nombreArchivo = `evidencia_${Date.now()}.${extension}`;
+            console.log("Comprimiendo y subiendo fotografía:", file.name);
+            const archivoComprimido = await comprimirImagen(file);
+            const nombreArchivo = `evidencia_${Date.now()}.jpg`;
 
-            const { data: uploadData, error: storageError } = await supabaseClient.storage
+            const { error: storageError } = await supabaseClient.storage
                 .from("fotos-accidentes")
-                .upload(nombreArchivo, file);
+                .upload(nombreArchivo, archivoComprimido, {
+                    contentType: "image/jpeg",
+                    upsert: false
+                });
 
             if (storageError) {
                 console.error("Error Storage:", storageError.message);
+                alert("El reporte podrá guardarse, pero no se pudo subir la fotografía: " + storageError.message);
             } else {
                 const { data: publicUrlData } = supabaseClient.storage
                     .from("fotos-accidentes")
                     .getPublicUrl(nombreArchivo);
-                
                 fotoUrl = publicUrlData.publicUrl;
                 console.log("URL generada con éxito:", fotoUrl);
             }
         } catch (e) {
             console.error("Error crítico en subida:", e);
+            alert("No se pudo procesar la fotografía. El reporte continuará sin imagen.");
         }
     }
 
-// Heridos/Fallecidos
+// Guardar únicamente las causas que correspondan al tipo seleccionado.
+const tipoCausaSeleccionado = document.getElementById("tipo_causa").value;
+let causaGuardar = null;
+let circunstanciaGuardar = null;
 
+if (tipoCausaSeleccionado === "factores" || tipoCausaSeleccionado === "ambas") {
+    const causaSeleccionada = document.getElementById("causa_select").value;
+    if (causaSeleccionada === "bloqueo_carretero") {
+        const tipoBloqueo = document.getElementById("bloqueo_tipo").value;
+        if (tipoBloqueo === "manifestacion") {
+            causaGuardar = "Bloqueo carretero - Manifestación";
+        } else if (tipoBloqueo === "otro") {
+            const detalle = document.getElementById("bloqueo_otro_texto").value.trim();
+            causaGuardar = detalle ? `Bloqueo carretero - Otro: ${detalle}` : "Bloqueo carretero - Otro";
+        }
+    } else if (causaSeleccionada === "otros_camino") {
+        const detalle = document.getElementById("otra_causa_input").value.trim();
+        causaGuardar = detalle ? `otros_camino: ${detalle}` : "otros_camino";
+    } else if (causaSeleccionada) {
+        causaGuardar = causaSeleccionada;
+    }
+}
+
+if (tipoCausaSeleccionado === "conductor" || tipoCausaSeleccionado === "ambas") {
+    const circunstanciaSeleccionada = document.getElementById("circ_select").value;
+    if (circunstanciaSeleccionada) {
+        const detalle = document.getElementById("otra_circ_input").value.trim();
+        circunstanciaGuardar = circunstanciaSeleccionada === "otra" && detalle
+            ? `otra: ${detalle}`
+            : circunstanciaSeleccionada;
+    }
+}
+
+function toggleFechaAtencion(estatus) {
+    const contenedor = document.getElementById("datos-fecha-atencion");
+    const mostrar = String(estatus || "").trim().toLowerCase() === "atendido";
+    if (!contenedor) return;
+
+    contenedor.classList.remove("hidden");
+    contenedor.hidden = false;
+    contenedor.style.setProperty("display", mostrar ? "block" : "none", "important");
+
+    ["fecha", "hora", "fecha_atencion", "hora_atencion"].forEach((id) => {
+        const campo = document.getElementById(id);
+        if (campo) campo.required = mostrar;
+    });
+}
+
+// Enlazar el selector directamente y establecer su estado inicial.
+const selectorEstatusIncidente = document.getElementById("estatus");
+if (selectorEstatusIncidente) {
+    selectorEstatusIncidente.addEventListener("change", (evento) => {
+        toggleFechaAtencion(evento.target.value);
+    });
+    toggleFechaAtencion(selectorEstatusIncidente.value);
+}
+
+function fechaHoraISO(fecha, hora) {
+    if (!fecha || !hora) return null;
+    const valor = new Date(`${fecha}T${hora}`);
+    return Number.isNaN(valor.getTime()) ? null : valor.toISOString();
+}
+
+const materialPeligrosoValor = document.getElementById("material_peligroso").value;
+const materialPeligrosoGuardar = materialPeligrosoValor === ""
+    ? null
+    : materialPeligrosoValor === "si";
+const materialPeligrosoTipoGuardar = materialPeligrosoValor === "si"
+    ? (document.getElementById("material_peligroso_tipo").value || null)
+    : null;
+const materialPeligrosoDetalleGuardar = materialPeligrosoValor === "si"
+    ? (document.getElementById("material_peligroso_detalle").value.trim() || null)
+    : null;
+
+// Heridos/Fallecidos
 let heridos =
 parseInt(document.getElementById("num_heridos").value) || 0;
 
@@ -2324,6 +2579,30 @@ if (lesiones.length > 0) {
     }
 }
 
+    const estatusGuardar = document.getElementById("estatus").value || "Activo";
+    const fechaHoraIncidenteGuardar = fechaHoraISO(
+        document.getElementById("fecha").value,
+        document.getElementById("hora").value
+    );
+    const fechaHoraAtencionGuardar = estatusGuardar === "Atendido"
+        ? fechaHoraISO(document.getElementById("fecha_atencion").value, document.getElementById("hora_atencion").value)
+        : null;
+
+    if (estatusGuardar === "Atendido" && !fechaHoraIncidenteGuardar) {
+        alert("Para registrar el incidente como Atendido, capture la fecha y la hora en que ocurrió.");
+        document.getElementById("fecha").focus();
+        return;
+    }
+    if (estatusGuardar === "Atendido" && !fechaHoraAtencionGuardar) {
+        alert("Para registrar el incidente como Atendido, capture la fecha y la hora de atención.");
+        document.getElementById("fecha_atencion").focus();
+        return;
+    }
+    if (fechaHoraAtencionGuardar && fechaHoraIncidenteGuardar && new Date(fechaHoraAtencionGuardar) < new Date(fechaHoraIncidenteGuardar)) {
+        alert("La fecha y hora de atención no pueden ser anteriores a las del incidente.");
+        return;
+    }
+
     // Supabase
    const { data: reporteInsertado, error } = await supabaseClient
     .from("reportes_accidentes")
@@ -2333,6 +2612,9 @@ if (lesiones.length > 0) {
             dictamen_no: document.getElementById("dictamen_no").value,
             fecha: document.getElementById("fecha").value,
             hora: document.getElementById("hora").value,
+            fecha_hora_incidente: fechaHoraIncidenteGuardar,
+            fecha_hora_atencion: fechaHoraAtencionGuardar,
+            estatus: estatusGuardar,
             carretera: document.getElementById("carretera").value,
             tramo: document.getElementById("tramo").value,
             ruta: document.getElementById("ruta").value,
@@ -2347,8 +2629,11 @@ if (lesiones.length > 0) {
             num_vehiculos: parseInt(document.getElementById("num_veh").value) || 0,
             total_participantes:
             parseInt(document.getElementById("num_veh")?.value) || 0,
-            causa: document.getElementById("causa_select").value,
-            circunstancia: document.getElementById("circ_select").value,
+            causa: causaGuardar,
+            circunstancia: circunstanciaGuardar,
+            material_peligroso: materialPeligrosoGuardar,
+            material_peligroso_tipo: materialPeligrosoTipoGuardar,
+            material_peligroso_detalle: materialPeligrosoDetalleGuardar,
             latitud: parseFloat(document.getElementById("lat").value) || null,
             lng: parseFloat(document.getElementById("lng").value) || null,
             estado: document.getElementById("estado").value,
@@ -2411,14 +2696,10 @@ await enviarAlertaCorreo({
     fallecidos:
         fallecidos,
 
-    causa:
-        document.getElementById("causa_select")
-            ?.selectedOptions?.[0]?.text ||
-
-        document.getElementById("circ_select")
-            ?.selectedOptions?.[0]?.text ||
-
-        "No especificada",
+    causa: [causaGuardar, circunstanciaGuardar].filter(Boolean).join(" / ") || "No especificada",
+    material_peligroso: materialPeligrosoGuardar,
+    material_peligroso_tipo: materialPeligrosoTipoGuardar,
+    material_peligroso_detalle: materialPeligrosoDetalleGuardar,
 
     latitud:
         parseFloat(
@@ -2434,7 +2715,6 @@ await enviarAlertaCorreo({
         fotoUrl
 
 });
-alert("✅ Reporte guardado correctamente");
 
 // =========================
 // GENERAR PDF SOLO PARA GN
