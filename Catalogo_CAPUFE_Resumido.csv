@@ -1,0 +1,44 @@
+﻿CARRETERA_CAPUFE,UNIDAD,NOMBRES_RED_VIAL,RUTA,TIPOS_VIALIDAD
+AEROPUERTO LOS CABOS - SAN JOSE DEL CABO,UR MAZATLÁN,San José del Cabo - Aeropuerto Los Cabos,1,Carretera Federal
+SAN JOSÉ DEL CABO-CABO SAN LUCAS,UR MAZATLÁN,Libramiento Cabo San Lucas - San José del Cabo | Ramal a El Mangle,1,Carretera Federal
+CHAPALILLA - COMPOSTELA(RED PROPIA),UR MAZATLÁN,Chapalilla - Compostela | Guadalajara - Tepic,15 | 68,Carretera Federal
+CUAUHTEMOC - OSIRIS(RED PROPIA),UR QUERÉTARO,Cosío - Guadalupe | Ent. Cuauhtémoc - Ent. Osiris,45,Carretera Federal
+LAGOS DE MORENO-SAN LUIS POTOSI,UR QUERÉTARO,Lagos de Moreno - Villa de Arriaga | San Luis Potosí - Lagos de Moreno,80,Carretera Federal
+QUERETARO - IRAPUATO,UR QUERÉTARO,Querétaro - Irapuato,45,Carretera Federal
+LIBRAMIENTO NORESTE QUERETARO,UR QUERÉTARO,Libramiento Noreste de Querétaro | México - Querétaro | Querétaro - San Luis Potosí,57,Carretera Federal
+MEXICO-QUERETARO,UR QUERÉTARO,Federal Número 57 | México - Querétaro,57,Carretera Federal
+CHAMAPA-LECHERÍA,UR ESTADO DE MÉXICO,La Venta - Lechería | N/D,57 | N/D,Carretera Federal
+LA RUMOROSA-TECATE,UR TIJUANA,Mexicali - Tijuana,2,Carretera Federal
+MEXICO-CUERNAVACA,UR CUERNAVACA,México - Cuernavaca | México - Cuernavaca Cuota,95 | 99,Carretera Federal
+LIBRAMIENTO CUERNAVACA,UR CUERNAVACA,Cuernavaca - Acapulco | Libramiento de Cuernavaca (Paso Exprés),95,Carretera Federal
+LA PERA-CUAUTLA,UR CUERNAVACA,La Pera - Cuautla | N/D,160 | N/D,Carretera Federal
+RANCHO VIEJO-TAXCO,UR CUERNAVACA,Cuernavaca - Chilpancingo,95,Carretera Federal
+ZACAPALCO-RANCHO VIEJO,UR CUERNAVACA,Cuernavaca - Chilpancingo | Puente de Ixtla - Iguala | Zacapalco - Taxco,91 | 92 | 95,Carretera Federal
+PUENTE DE IXTLA-IGUALA,UR CUERNAVACA,Puente de Ixtla - Iguala,91,Carretera Federal
+CUERNAVACA-ACAPULCO,UR CUERNAVACA,Chilpancingo - Acapulco | Cuernavaca - Acapulco | Cuernavaca - Chilpancingo,95,Carretera Federal
+LIBRAMIENTO PTE-ACAPULCO,UR CUERNAVACA,Chilpancingo - Acapulco | Cuernavaca - Acapulco | Libramiento Poniente de Acapulco,260 | 95 | N/D,Carretera Federal
+MÉXICO-PUEBLA,UR PUEBLA,Lateral México - Puebla | México - Puebla,150,Carretera Federal
+PUEBLA-ACATZINGO,UR PUEBLA,México - Puebla | Puebla - Acatzingo,150,Carretera Federal
+ESTACIÓN DON-NOGALES,UR HERMOSILLO,Ciudad Obregón - Hermosillo | Hermosillo - Nogales | Libramiento de Empalme - Guaymas | Los Mochis - Ciudad Obregón,15,Carretera Federal
+ACATZINGO-CIUDAD MENDOZA,UR PUEBLA,Acatzingo - Ciudad Mendoza | Ciudad Mendoza - Córdoba | Puebla - Acatzingo,150,Carretera Federal
+LIBRAMIENTO AMECAMECA-NEPANTLA,UR PUEBLA,Amecameca - Cuautla | México - Cuautla | Santa Bárbara - Izúcar de Matamoros,115 | N/D,Carretera Federal
+CIUDAD MENDOZA-CORDOBA,UR VERACRUZ,Ciudad Mendoza - Córdoba,150,Carretera Federal
+CORDOBA-VERACRUZ,UR VERACRUZ,Ciudad Mendoza - Córdoba | Córdoba - Veracruz,150,Carretera Federal
+GUTIÉRREZ ZAMORA - TIHUATLÁN,UR VERACRUZ,Poza Rica - Veracruz | Tihuatlán - El Palmar,180,Carretera Federal
+LA TINAJA-ACAYUCAN,UR COATZACOALCOS,Córdoba - Veracruz | La Tinaja - Cosoleacaque,145 | 150,Carretera Federal
+ACAYUCAN-COSOLEACAQUE,UR COATZACOALCOS,Coatzacoalcos - Salina Cruz | La Tinaja - Cosoleacaque,145 | 185,Carretera Federal
+AGUA DULCE - CÁRDENAS,UR VILLAHERMOSA,Agua Dulce - Cárdenas | Coatzacoalcos - Villahermosa,180 | 184,Carretera Federal
+LAS CHOAPAS - OCOZOCOAUTLA,UR VILLAHERMOSA,Coatzacoalcos - Villahermosa | Las Choapas - Ocozocoautla | Ocozocoautla - Ent. El Sabino,145 | 180 | 190,Carretera Federal
+LIBRAMIENTO PONIENTE TAMPICO,UR REYNOSA,Ciudad Valles - Tampico | Libramiento Poniente de Tampico,70,Carretera Federal
+CHAMPOTÓN - CAMPECHE,UR VILLAHERMOSA,Cd. del Carmen - Campeche | Champotón - Campeche,180,Carretera Federal
+SALINA CRUZ-LA VENTOSA,UR OAXACA,La Ventosa - Salina Cruz | Santiago Pinotepa Nacional - Salina Cruz,185 | 200,Carretera Federal
+BARRANCA LARGA-VENTANILLA,UR OAXACA,Barranca Larga - Ventanilla | Oaxaca - Puerto Ángel,175 | N/D,Carretera Federal
+LIBRAMIENTO ORIENTE DE CHIHUAHUA,UR SALTILLO,Jiménez - Chihuahua | Libramiento Oriente,45,Carretera Federal
+LIBRAMIENTO VILLAHERMOSA,UR VILLAHERMOSA,Coatzacoalcos - Villahermosa | Libramiento Villahermosa,180,Carretera Federal
+GÓMEZ PALACIO-CORRALITOS,UR SALTILLO,Gómez Palacio - Jiménez,49,Carretera Federal
+SALTILLO-TORREON,UR SALTILLO,Saltillo - Torreón,40,Carretera Federal
+PUERTO MEXICO-LA CARBONERA,UR SALTILLO,Puerto México - Ojo Caliente,57,Carretera Federal
+LA CARBONERA - OJO CALIENTE,UR SALTILLO,Libramiento Oriente Saltillo | Puerto México - Ojo Caliente,57,Carretera Federal
+CUACNOPALAN-OAXACA,UR PUEBLA,Acatzingo - Ciudad Mendoza | Cuacnopalan - Oaxaca | Huajuapan de León - Oaxaca,135 | 150 | 190,Carretera Federal
+DURANGO-MAZATLAN,UR MAZATLÁN,Durango - Villa Unión | Libramiento de Durango,40,Carretera Federal
+TIJUANA-ENSENADA,UR TIJUANA,Autopista Tijuana - Ensenada | Escénica Tijuana - Ensenada | Tijuana - Ensenada | Tijuana - San Miguel,1,Carretera Federal

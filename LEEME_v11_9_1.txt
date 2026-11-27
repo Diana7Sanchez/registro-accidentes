@@ -1,0 +1,11 @@
+VERSION 11.9.1 – AJUSTES SOLICITADOS
+
+1. CAPUFE puede capturar manualmente Carretera y Tramo. Los selectores del catálogo CAPUFE permanecen disponibles como ayuda opcional para autocompletar esos campos.
+2. En la consulta por folio, la edición controlada incluye ahora Observaciones además de heridos, fallecidos, causa, número de vehículos y estatus.
+3. Las observaciones se guardan en la columna existente observaciones_servicio de reportes_accidentes. No se requiere ejecutar SQL adicional ni modificar el esquema.
+4. Se conserva el SQL de historial incluido en la versión 11.9; no es necesario volver a ejecutarlo si ya fue aplicado.
+
+IMPORTANTE: Mantenga el archivo Catalogo_CAPUFE_Resumido.csv en la misma carpeta que el HTML para conservar el autocompletado opcional del catálogo.
+
+
+Actualización v11.9.2: se habilita la edición del tipo de hecho desde la consulta por folio. Se actualizan tipo_hecho y subtipo_hecho y ambos valores se incluyen en el historial. No requiere SQL adicional.

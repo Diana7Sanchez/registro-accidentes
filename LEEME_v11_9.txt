@@ -1,0 +1,43 @@
+REGISTRO TÉCNICO DE ACCIDENTES – VERSIÓN 11.9
+Comprobante PDF, consulta por folio y actualización controlada
+
+CONTENIDO
+- Formulario_Accidentes_v11_9_ticket_consulta.html
+- Catalogo_CAPUFE_Resumido.csv
+- SQL_Historial_Actualizaciones.sql
+- LEEME_v11_9.txt
+
+NOVEDADES
+1. Después de guardar el reporte en Supabase, se muestra un comprobante con los datos principales y el folio definitivo.
+2. El comprobante puede descargarse como PDF.
+3. Se agregó búsqueda por folio:
+   - Para Centro SICT consulta folio_centro_sict.
+   - Para las demás instancias consulta dictamen_no.
+4. La pantalla de actualización sólo permite cambiar:
+   - heridos
+   - fallecidos
+   - causa
+   - num_vehiculos
+   - estatus
+   - fecha_hora_atencion (cuando el estatus cambia a Atendido)
+5. Se solicita el nombre de quien realiza la actualización y se registra el antes/después en la tabla historial_actualizaciones_accidentes.
+
+INSTALACIÓN
+1. Conservar el HTML y Catalogo_CAPUFE_Resumido.csv en la misma carpeta.
+2. Ejecutar una sola vez SQL_Historial_Actualizaciones.sql en Supabase > SQL Editor.
+3. Publicar el HTML y el CSV juntos, conservando también los recursos existentes (por ejemplo logo_sict.png).
+4. Probar primero en un entorno controlado:
+   - Guardar un reporte de prueba.
+   - Confirmar que el folio aparece en el ticket.
+   - Descargar y abrir el PDF.
+   - Buscar el folio.
+   - Actualizar los cinco campos permitidos.
+   - Verificar la fila correspondiente en historial_actualizaciones_accidentes.
+
+IMPORTANTE
+- No se cambió el esquema de reportes_accidentes ni las reglas de folio existentes.
+- La edición desde la interfaz está limitada a los campos indicados; los permisos administrativos de Supabase no se modifican.
+- El historial guarda el nombre capturado por quien edita. Como la aplicación no implementa autenticación de usuarios, ese nombre es declarativo y no verifica por sí mismo la identidad.
+- La búsqueda y actualización dependen de que las políticas RLS existentes de reportes_accidentes permitan consultar y actualizar los registros para el rol que utiliza la aplicación.
+- La edición de causa actualiza la columna causa; circunstancia y los demás datos originales permanecen sin cambios.
+- Se verificó sintaxis JavaScript y ausencia de IDs HTML duplicados. Aún deben realizarse pruebas funcionales reales contra Supabase antes de publicar.

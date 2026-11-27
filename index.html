@@ -292,6 +292,61 @@ details[open] {
 }
 }
 
+
+/* Ficha equilibrada: clasificación y estatus en una sola línea */
+#seccion_estatus_incidente .incidente-causa-row {
+    display:grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(150px, .72fr);
+    gap:14px;
+    align-items:end;
+    margin:10px 0 4px;
+}
+#seccion_estatus_incidente .incidente-causa-row > div { min-width:0; }
+#seccion_estatus_incidente .incidente-causa-row label {
+    display:block;
+    min-height:18px;
+    margin:0 0 6px;
+    line-height:1.25;
+}
+#seccion_estatus_incidente .incidente-causa-row select,
+#seccion_estatus_incidente .incidente-causa-row input { width:100%; box-sizing:border-box; margin:0; }
+#seccion_estatus_incidente .incidente-causa-row #bloque_causas,
+#seccion_estatus_incidente .incidente-causa-row #bloque_conductor,
+#seccion_estatus_incidente .incidente-causa-row #otro-circ { margin-top:8px; }
+#seccion_estatus_incidente .incidente-causa-row #bloque_causas > label,
+#seccion_estatus_incidente .incidente-causa-row #bloque_conductor > label { min-height:0; margin:0 0 6px; }
+#seccion_estatus_incidente .nota-estatus { display:block; margin:9px 0 0; color:#ffe8bd; line-height:1.4; }
+#seccion_estatus_incidente .campo-atencion { margin-top:9px; }
+@media (max-width:760px) {
+    #seccion_estatus_incidente .incidente-causa-row { grid-template-columns:1fr 1fr; gap:12px; }
+    #seccion_estatus_incidente .incidente-causa-row .columna-estatus { grid-column:1 / -1; max-width:50%; }
+}
+@media (max-width:520px) {
+    #seccion_estatus_incidente .incidente-causa-row { grid-template-columns:1fr; gap:10px; }
+    #seccion_estatus_incidente .incidente-causa-row .columna-estatus { grid-column:auto; max-width:none; }
+}
+
+
+/* Comprobante y consulta de folios */
+.panel-consulta{max-width:1100px;margin:18px auto 0;padding:16px 20px;background:#fff;border:1px solid #e4d8c5;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.08);color:#333}
+.panel-consulta h3{color:#611232;border-color:#a57f2c;margin-top:0}
+.panel-consulta .fila-consulta{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.panel-consulta .fila-consulta>div{flex:1;min-width:220px}
+.btn-secundario{background:#a57f2c;color:#fff;border:0;border-radius:6px;padding:11px 16px;font-weight:700;cursor:pointer}
+.modal-acc{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-acc.visible{display:flex}
+.modal-acc .contenido-modal{background:#fff;color:#252525;width:min(680px,100%);max-height:90vh;overflow:auto;border-radius:12px;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.modal-acc h2,.modal-acc h3{color:#611232;border-bottom:2px solid #a57f2c;padding-bottom:8px;text-transform:none}
+.ticket-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.ticket-dato{background:#f7f5f1;padding:10px;border-radius:6px}
+.ticket-dato small{display:block;color:#666;font-size:11px;text-transform:uppercase}
+.ticket-dato strong{display:block;margin-top:4px;overflow-wrap:anywhere}
+.modal-acc .acciones-modal{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.modal-acc label{color:#611232}
+.modal-acc input,.modal-acc select,.modal-acc textarea{border:1px solid #c9b99e}
+.estado-consulta{padding:10px;border-radius:6px;background:#f7f5f1;margin:10px 0}
+@media(max-width:600px){.ticket-grid{grid-template-columns:1fr}.modal-acc .contenido-modal{padding:16px}.panel-consulta{margin:10px;padding:14px}}
+
 </style>
 </head>
 <body>
@@ -304,6 +359,16 @@ details[open] {
 </div>
 
 <div class="form-container">
+
+<div class="panel-consulta" id="panel_consulta_folio">
+  <h3>Consultar y actualizar un registro</h3>
+  <div class="fila-consulta">
+    <div><label for="buscar_folio">Folio del accidente</label><input id="buscar_folio" type="text" placeholder="Escriba el folio asignado"></div>
+    <button type="button" class="btn-secundario" id="btn_buscar_folio">BUSCAR FOLIO</button>
+  </div>
+  <div id="resultado_busqueda_folio" class="hidden"></div>
+</div>
+
 <form id="AccidentForm">
     
     <div class="grid-2">
@@ -323,8 +388,15 @@ details[open] {
         </div>
 
         <div>
-            <label>ID / Folio (Dictamen No)</label>
-            <input type="text" id="dictamen_no" placeholder="Ej. CAPUFE-2026-001" required>
+            <div id="dictamen_no_contenedor">
+                <label>ID / Folio (Dictamen No)</label>
+                <input type="text" id="dictamen_no" placeholder="Ej. CAPUFE-2026-001" required>
+            </div>
+            <div id="folio_centro_sict_panel" class="hidden" style="margin-top:10px;padding:10px;border:1px solid #a57f2c;border-radius:8px;background:rgba(165,127,44,.12);">
+                <strong>Folio automático Centro SICT</strong>
+                <div id="folio_centro_sict_valor" style="font-size:1.1em;font-weight:700;margin-top:4px;">Se asignará al guardar</div>
+                <small>Este folio se genera automáticamente al guardar. No es necesario escribirlo.</small>
+            </div>
         </div>
 
             <div id="div_centro_sict" class="hidden">
@@ -385,103 +457,104 @@ details[open] {
       </div>
     </div>
 
-    <div class="sub-seccion" style="margin-top:12px;">
-        <label for="estatus">Estatus del incidente</label>
-        <select id="estatus" aria-controls="datos-fecha-atencion" onchange="(function(sel){var box=document.getElementById('datos-fecha-atencion');if(box){box.classList.remove('hidden');box.hidden=false;box.style.display=(sel.value==='Atendido'?'block':'none');}})(this)">
+    <!-- Estatus común para todas las instituciones -->
+    <section class="sub-seccion" id="seccion_estatus_incidente">
+      <h3>Clasificación y estatus del incidente</h3>
+      <div class="grid-2 bloque-estatus-original">
+        <div class="campo-estatus">
+          <label for="estatus_incidente">Estatus</label>
+          <select id="estatus_incidente" required>
             <option value="Activo" selected>Activo</option>
             <option value="Atendido">Atendido</option>
-        </select>
-        <div id="datos-fecha-atencion" style="margin-top:10px; display:none;">
-            <label>Fecha de atención</label>
-            <input type="date" id="fecha_atencion">
-            <label style="margin-top:8px;">Hora de atención</label>
-            <input type="time" id="hora_atencion">
+          </select>
+        </div>
+        <div id="contenedor_fecha_hora_atencion" class="hidden campo-atencion">
+          <label for="fecha_hora_atencion">Fecha y hora de atención</label>
+          <input type="datetime-local" id="fecha_hora_atencion">
+        </div>
+      </div>
+      <small class="nota-estatus">Los reportes nuevos se registran como Activos. Si ya fueron atendidos, seleccione Atendido e indique cuándo se brindó la atención.</small>
+    </section>
+
+    <!-- La ubicación geográfica se captura primero; los datos viales se completan debajo del mapa. -->
+    <section class="sub-seccion" id="seccion_mapa_ubicacion">
+      <h3>Ubicación del incidente</h3>
+    <div class="map-row">
+        <div id="map"></div>
+        <div class="coord-panel">
+            <button type="button" class="btn-gps" onclick="getGPS()">📍 OBTENER GPS</button>
+            <label>Latitud</label><input type="number" id="lat" step="any" placeholder="Ej. 19.432608">
+            <label>Longitud</label><input type="number" id="lng" step="any" placeholder="Ej. -99.133209">
+            <button type="button" class="btn-gps" onclick="aplicarCoordenadas()">📌 UBICAR COORDENADAS</button>
+            <small style="display:block; margin:5px 0 10px; color:#ffe8bd;">Puede escribir las coordenadas manualmente y ubicarlas en el mapa.</small>
+            <label>Estado</label><input type="text" id="estado" readonly>
+            <label>Municipio</label><input type="text" id="municipio">
         </div>
     </div>
+    </section>
 
-    <div class="grid-2">
-        <div>
-<label>Carretera</label>
-<input type="text" id="carretera" placeholder="Ej. MEX-150D México – Puebla">
-</div>
-        <div>
-<label>Tramo</label>
-<input type="text" id="tramo" placeholder="Ej. Puebla – Acatzingo">
-</div>
-    </div>
-
-    <div class="grid-3">
-        <div>
-<label>Ruta</label>
-<input type="text" id="ruta" placeholder="Ej. Ruta 150D">
-</div>
+    <section class="sub-seccion" id="seccion_datos_viales">
+      <h3>Datos de carretera y del hecho</h3>
+      <div class="grid-2" id="ubicacion_gn_base">
+        <div><label>Carretera</label><input type="text" id="carretera" placeholder="Ej. MEX-150D México – Puebla"></div>
+        <div><label>Tramo</label><input type="text" id="tramo" placeholder="Ej. Puebla – Acatzingo"></div>
+      </div>
+      <div class="grid-2 hidden" id="ubicacion_capufe_catalogo">
+        <div><label>Carretera (opcional: consultar catálogo CAPUFE)</label><select id="carretera_catalogo"><option value="">Seleccione para autocompletar...</option></select></div>
+        <div><label>Tramo / Red vial (opcional)</label><select id="tramo_catalogo"><option value="">Primero seleccione una carretera...</option></select></div>
+      </div>
+      <div class="grid-3">
+        <div><label>Ruta</label><input type="text" id="ruta" placeholder="Ej. Ruta 150D"></div>
         <div><label>Km + m</label><input type="text" id="km" placeholder="000+000" maxlength="7"></div>
-
-            <div style="position: relative;">
-
-    <label for="tipohecho">
-        Tipo Hecho de Tránsito
-       <label for="foto_hecho" style="cursor:pointer; margin-left:10px;">📷</label>
-    </label>
-
-    <input type="file" id="foto_hecho" accept="image/*" hidden>
-<img id="preview_foto" class="hidden" 
-     style="margin-top:10px; max-width:100%; border-radius:8px; border:2px solid var(--color-secundario);" />
-    <select id="tipohecho" onchange="actualizarHechos()" required>
-    <option value="">Seleccione...</option>
-
-    <option value="salidaCamino">Salida del camino</option>
-    <option value="volcadura">Volcadura</option>
-    <option value="derrape">Derrape</option>
-    <option value="choque_frente">Choque de frente</option>
-    <option value="choque_lateral">Choque lateral</option>
-    <option value="choque_alcance">Choque por alcance</option>
-    <option value="choque_estacionado">Choque vehículo estacionado</option>
-
-    <option value="choque_objeto">Choque contra objeto fijo</option>
-    <option value="choque_tren">Choque vs tren</option>
-    <option value="choque_bici">Choque vs bicicleta / motocicleta</option>
-    <option value="choque_semoviente">Choque semoviente</option>
-    <option value="atropellamiento">Atropellamiento</option>
-    <option value="incendio">Incendio</option>
-    <option value="derrape_carga">Caída o derrape de carga</option>
-    <option value="caidaPasajero">Caída de pasajero</option>
-    <option value="desprendimiento_remolque">Desprendimiento remolque</option>
-    <option value="desprendimiento_neumatico">Desprendimiento de neumático</option>
-    <option value="estallamiento_neumatico">Estallamiento de neumático</option>
-    <option value="desprendimiento_eje">Desprendimiento de eje</option>
-    <option value="desprendimiento_flecha">Desprendimiento de flecha</option>
-
-    <option value="otros">Otros</option>
-</select>
-<div id="otro_hecho_div" class="hidden">
-    <label>Especifique el hecho</label>
-    <input type="text" id="otro_hecho" placeholder="Describa el hecho">
-</div>
-<div id="sub_objeto_div" class="hidden">
-    <label>Objeto fijo</label>
-    <select id="sub_objeto">
-        <option value="">Seleccione...</option>
-        <option value="arbol">Árbol</option>
-        <option value="camellon">Camellón</option>
-        <option value="caseta">Caseta</option>
-        <option value="poste">Poste</option>
-        <option value="talud">Talud</option>
-        <option value="puente">Puente</option>
-        <option value="guarnicion">Guarnición</option>
-        <option value="banda">Banda metálica</option>
-        <option value="base">Base de concreto</option>
-        <option value="estructura">Estructura metálica</option>
-        <option value="muro">Muro de contención</option>
-        <option value="poste_fantasma">Poste fantasma</option>
-        <option value="senal">Señalamiento</option>
-        <option value="otro">Otros</option>
-    </select>
-
-    <input type="text" id="otro_objeto" placeholder="Especifique" class="hidden">
-</div>
+        <div style="position:relative;">
+          <label for="tipohecho">Tipo Hecho de Tránsito <label for="foto_hecho" style="cursor:pointer; margin-left:10px;">📷</label></label>
+          <input type="file" id="foto_hecho" accept="image/*" hidden>
+          <img id="preview_foto" class="hidden" style="margin-top:10px; max-width:100%; border-radius:8px; border:2px solid var(--color-secundario);" />
+          <select id="tipohecho" onchange="actualizarHechos()" required>
+            <option value="">Seleccione...</option>
+            <option value="salidaCamino">Salida del camino</option><option value="volcadura">Volcadura</option><option value="derrape">Derrape</option>
+            <option value="choque_frente">Choque de frente</option><option value="choque_lateral">Choque lateral</option><option value="choque_alcance">Choque por alcance</option>
+            <option value="choque_estacionado">Choque vehículo estacionado</option><option value="choque_objeto">Choque contra objeto fijo</option><option value="choque_tren">Choque vs tren</option>
+            <option value="choque_bici">Choque vs bicicleta / motocicleta</option><option value="choque_semoviente">Choque semoviente</option><option value="atropellamiento">Atropellamiento</option>
+            <option value="incendio">Incendio</option><option value="derrape_carga">Caída o derrape de carga</option><option value="caidaPasajero">Caída de pasajero</option>
+            <option value="desprendimiento_remolque">Desprendimiento remolque</option><option value="desprendimiento_neumatico">Desprendimiento de neumático</option>
+            <option value="estallamiento_neumatico">Estallamiento de neumático</option><option value="desprendimiento_eje">Desprendimiento de eje</option>
+            <option value="desprendimiento_flecha">Desprendimiento de flecha</option><option value="cierre_circulacion">Cierre de circulación</option><option value="otros">Otros</option>
+          </select>
+          <div id="otro_hecho_div" class="hidden"><label>Especifique el hecho</label><input type="text" id="otro_hecho" placeholder="Describa el hecho"></div>
+          <div id="bloque_cierre_circulacion" class="hidden sub-seccion">
+            <h3>Datos del cierre de circulación</h3>
+            <div class="grid-2">
+              <div id="tipo_manifestacion_wrap" class="hidden"><label>Tipo de manifestación</label><select id="tipo_manifestacion"><option value="">Seleccione...</option><option>Transportistas</option><option>Pobladores o comunidad</option><option>Organización social</option><option>Estudiantes</option><option>Trabajadores o sindicato</option><option>Productores agrícolas</option><option>Colectivo o grupo ciudadano</option><option>Otra</option></select></div>
+            </div>
+            <div class="grid-2"><div><label>Afectación a la circulación</label><select id="afectacion_circulacion"><option value="">Seleccione...</option><option value="Total">Total</option><option value="Parcial">Parcial</option></select></div><div><label>Sentido afectado</label><select id="sentido_afectado"><option value="">Seleccione...</option><option value="Ambos sentidos">Ambos sentidos</option><option value="Un sentido">Un sentido</option><option value="Circulación alternada">Circulación alternada</option></select></div></div>
+            <div id="causa_cierre_otro_wrap" class="hidden"><label>Especifique la causa</label><input id="causa_cierre_otro" type="text"></div>
+            <div><label>Fecha y hora de restablecimiento (si ya ocurrió)</label><input id="fecha_hora_restablecimiento" type="datetime-local"></div>
+          </div>
+          <div id="sub_objeto_div" class="hidden"><label>Objeto fijo</label><select id="sub_objeto"><option value="">Seleccione...</option><option value="arbol">Árbol</option><option value="camellon">Camellón</option><option value="caseta">Caseta</option><option value="poste">Poste</option><option value="talud">Talud</option><option value="puente">Puente</option><option value="guarnicion">Guarnición</option><option value="banda">Banda metálica</option><option value="base">Base de concreto</option><option value="estructura">Estructura metálica</option><option value="muro">Muro de contención</option><option value="poste_fantasma">Poste fantasma</option><option value="senal">Señalamiento</option><option value="otro">Otros</option></select><input type="text" id="otro_objeto" placeholder="Especifique" class="hidden"></div>
         </div>
-    </div>
+      </div>
+    </section>
+
+
+    <!-- Bloque operativo exclusivo de CAPUFE -->
+    <section id="campos_no_gn" class="sub-seccion hidden">
+      <h3>Información operativa de CAPUFE</h3>
+      <div class="grid-2">
+        <div><label>Unidad Regional</label><input id="unidad_regional" type="text" readonly placeholder="Se completa automáticamente"></div>
+        <input id="ruta_catalogo" type="hidden">
+      </div>
+      <div class="grid-3">
+        <div><label>Origen de solicitud del servicio</label><select id="origen_solicitud"><option value="">Seleccione...</option><option>074</option><option>Usuario en carretera</option><option>Centro de control</option><option>Otra instancia</option><option>Otro</option></select></div>
+        <div><label>Tipo de servicio</label><select id="tipo_servicio_general"><option value="">Seleccione...</option><option>Auxilio vial</option><option>Traslado o arrastre por descompostura</option><option>Atención de accidente</option><option>Apoyo operativo</option><option>Otro</option></select></div>
+        <div id="contenedor_registrado_por" class="hidden"><label>Nombre de quien registra (CAPUFE)</label><input id="registrado_por" type="text" placeholder="Nombre completo"></div>
+      </div>
+      <div class="grid-3">
+        <div><label>Nombre del conductor / usuario</label><input id="conductor_usuario" type="text"></div>
+        <div><label>Teléfono del usuario</label><input id="telefono_usuario" type="tel" inputmode="tel"></div>
+        <div><label>Empresa / razón social</label><input id="empresa_razon_social" type="text"></div>
+      </div>
+    </section>
 
     <div id="contenedor-filtros" class="hidden sub-seccion">
         <div id="f-atrop" class="hidden">
@@ -512,18 +585,7 @@ details[open] {
         </div>
     </div>
 
-    <div class="map-row">
-        <div id="map"></div>
-        <div class="coord-panel">
-            <button type="button" class="btn-gps" onclick="getGPS()">📍 OBTENER GPS</button>
-            <label>Latitud</label><input type="number" id="lat" step="any" placeholder="Ej. 19.432608">
-            <label>Longitud</label><input type="number" id="lng" step="any" placeholder="Ej. -99.133209">
-            <button type="button" class="btn-gps" onclick="aplicarCoordenadas()">📌 UBICAR COORDENADAS</button>
-            <small style="display:block; margin:5px 0 10px; color:#ffe8bd;">Puede escribir las coordenadas manualmente y ubicarlas en el mapa.</small>
-            <label>Estado</label><input type="text" id="estado" readonly>
-            <label>Municipio</label><input type="text" id="municipio">
-        </div>
-    </div>
+
 
     <div class="sub-seccion">
         <label for="material_peligroso">¿El incidente involucra material peligroso?</label>
@@ -572,6 +634,15 @@ details[open] {
     <option value="factores">Camino / Vehículo / Climatológico</option>
     <option value="conductor">Circunstancias del conductor</option>
     <option value="ambas">Ambas</option>
+    <optgroup label="Cierre de circulación">
+      <option value="cierre_manifestacion">Manifestación</option>
+      <option value="cierre_accidente">Accidente vial</option>
+      <option value="cierre_obra">Obras o mantenimiento</option>
+      <option value="cierre_autoridad">Operativo o instrucción de autoridad</option>
+      <option value="cierre_emergencia">Emergencia o contingencia</option>
+      <option value="cierre_condiciones_naturales">Condiciones naturales o climáticas</option>
+      <option value="cierre_otro">Otra causa</option>
+    </optgroup>
 </select>
 
 <!-- PROBABLES CAUSAS -->
@@ -591,7 +662,6 @@ details[open] {
             <option value="mojado">Mojado</option>
             <option value="resbaloso">Resbaloso</option>
             <option value="otros_camino">Otros (camino)</option>
-            <option value="bloqueo_carretero">Bloqueo carretero</option>
         </optgroup>
 
         <!-- VEHÍCULO -->
@@ -674,6 +744,13 @@ details[open] {
 
 </div>
 
+<section class="sub-seccion" id="bloque_observaciones">
+    <h3>Observaciones</h3>
+    <label for="observaciones_unicas">Observaciones generales del incidente</label>
+    <textarea id="observaciones_unicas" rows="3" placeholder="Agregue información complementaria del incidente que no esté contemplada en los campos anteriores"></textarea>
+</section>
+
+<div id="detalle_vehicular_capufe" class="hidden">
 <div id="cont-vehiculos"></div>
 
 <div class="sub-seccion">
@@ -685,6 +762,7 @@ details[open] {
     </div>
 
     <div id="contenedor_remolques"></div>
+</div>
 </div>
 
 <div id="seccion_gn" class="hidden seccion-gn">
@@ -1582,13 +1660,10 @@ async function updateLocation(lat, lng) {
     try {
         const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
         const data = await resp.json();
-        document.getElementById('estado').value = data.address.state || "";
+        document.getElementById('estado').value = data.address.state || data.address.state_district || "";
       document.getElementById('municipio').value =
-    data.address.city ||
-    data.address.town ||
-    data.address.village ||
-    data.address.county ||
-    "";
+    data.address.city || data.address.town || data.address.village ||
+    data.address.municipality || data.address.county || "";
     } catch(e){}
     document.getElementById('lat_complementaria').value = lat.toFixed(6);
 document.getElementById('lng_complementaria').value = lng.toFixed(6);
@@ -2384,6 +2459,50 @@ async function guardarReporte() {
         }
     }
 
+    const instanciaActual = document.getElementById("supervisa_select").value;
+    const estatusActual = document.getElementById("estatus_incidente")?.value || "Activo";
+    const fechaIncidente = document.getElementById("fecha")?.value || "";
+    const horaIncidente = document.getElementById("hora")?.value || "";
+    const fechaHoraAtencionValor = document.getElementById("fecha_hora_atencion")?.value || "";
+    if (estatusActual === "Atendido") {
+        if (!fechaIncidente || !horaIncidente) {
+            alert("Para registrar el incidente como Atendido, capture primero la fecha y hora del incidente.");
+            (!fechaIncidente ? document.getElementById("fecha") : document.getElementById("hora")).focus();
+            return;
+        }
+        if (!fechaHoraAtencionValor) {
+            alert("Indique la fecha y hora en que se brindó la atención.");
+            document.getElementById("fecha_hora_atencion").focus();
+            return;
+        }
+        const fechaHoraIncidenteComparar = new Date(`${fechaIncidente}T${horaIncidente}:00`);
+        const fechaHoraAtencionComparar = new Date(fechaHoraAtencionValor);
+        if (Number.isNaN(fechaHoraIncidenteComparar.getTime()) || Number.isNaN(fechaHoraAtencionComparar.getTime()) || fechaHoraAtencionComparar < fechaHoraIncidenteComparar) {
+            alert("La fecha y hora de atención no pueden ser anteriores a la fecha y hora del incidente.");
+            document.getElementById("fecha_hora_atencion").focus();
+            return;
+        }
+    }
+    if (instanciaActual === "CAPUFE" && !document.getElementById("registrado_por").value.trim()) {
+        alert("Capture el nombre de quien registra el reporte de CAPUFE.");
+        document.getElementById("registrado_por").focus(); return;
+    }
+    const latCapturada = document.getElementById("lat").value.trim();
+    const lngCapturada = document.getElementById("lng").value.trim();
+    if (instanciaActual !== "GN" && (!latCapturada || !lngCapturada)) {
+        alert("Seleccione la ubicación del incidente en el mapa o capture sus coordenadas antes de guardar.");
+        document.getElementById("lat").focus(); return;
+    }
+    if (instanciaActual === "CENTRO_SICT" && !document.getElementById("estado").value.trim()) {
+        alert("No se identificó el estado de la ubicación. Revise el punto en el mapa antes de guardar el reporte del Centro SICT."); return;
+    }
+    if (document.getElementById("tipohecho").value === "cierre_circulacion") {
+        const cc = document.getElementById("tipo_causa");
+        if (!cc.value.startsWith("cierre_")) { alert("Seleccione la causa del cierre de circulación en el campo Tipo de causa."); cc.focus(); return; }
+        if (cc.value === "cierre_manifestacion" && !document.getElementById("tipo_manifestacion").value) { alert("Seleccione el tipo de manifestación."); document.getElementById("tipo_manifestacion").focus(); return; }
+        if (cc.value === "cierre_otro" && !document.getElementById("causa_cierre_otro").value.trim()) { alert("Especifique la causa del cierre."); document.getElementById("causa_cierre_otro").focus(); return; }
+    }
+
     guardandoReporte = true;
 
     const boton = document.getElementById("btnPrincipal");
@@ -2482,8 +2601,18 @@ let fotoUrl = "";
 const tipoCausaSeleccionado = document.getElementById("tipo_causa").value;
 let causaGuardar = null;
 let circunstanciaGuardar = null;
+const esCierreCirculacion = tipoSeleccionado === "cierre_circulacion";
+if (esCierreCirculacion) {
+    const causaCierreValor = tipoCausaSeleccionado.replace(/^cierre_/, "");
+    const tipoManifestacionValor = document.getElementById("tipo_manifestacion")?.value || "";
+    const otraCausaValor = document.getElementById("causa_cierre_otro")?.value?.trim() || "";
+    const etiquetas = {manifestacion:"Manifestación", accidente:"Accidente vial", obra:"Obras o mantenimiento", autoridad:"Operativo o instrucción de autoridad", emergencia:"Emergencia o contingencia", condiciones_naturales:"Condiciones naturales o climáticas", otro:otraCausaValor};
+    causaGuardar = etiquetas[causaCierreValor] || null;
+    if (causaCierreValor === "manifestacion" && tipoManifestacionValor) causaGuardar += " - " + tipoManifestacionValor;
+    circunstanciaGuardar = "Cierre de circulación";
+}
 
-if (tipoCausaSeleccionado === "factores" || tipoCausaSeleccionado === "ambas") {
+if (!esCierreCirculacion && (tipoCausaSeleccionado === "factores" || tipoCausaSeleccionado === "ambas")) {
     const causaSeleccionada = document.getElementById("causa_select").value;
     if (causaSeleccionada === "bloqueo_carretero") {
         const tipoBloqueo = document.getElementById("bloqueo_tipo").value;
@@ -2501,7 +2630,7 @@ if (tipoCausaSeleccionado === "factores" || tipoCausaSeleccionado === "ambas") {
     }
 }
 
-if (tipoCausaSeleccionado === "conductor" || tipoCausaSeleccionado === "ambas") {
+if (!esCierreCirculacion && (tipoCausaSeleccionado === "conductor" || tipoCausaSeleccionado === "ambas")) {
     const circunstanciaSeleccionada = document.getElementById("circ_select").value;
     if (circunstanciaSeleccionada) {
         const detalle = document.getElementById("otra_circ_input").value.trim();
@@ -2509,36 +2638,6 @@ if (tipoCausaSeleccionado === "conductor" || tipoCausaSeleccionado === "ambas") 
             ? `otra: ${detalle}`
             : circunstanciaSeleccionada;
     }
-}
-
-function toggleFechaAtencion(estatus) {
-    const contenedor = document.getElementById("datos-fecha-atencion");
-    const mostrar = String(estatus || "").trim().toLowerCase() === "atendido";
-    if (!contenedor) return;
-
-    contenedor.classList.remove("hidden");
-    contenedor.hidden = false;
-    contenedor.style.setProperty("display", mostrar ? "block" : "none", "important");
-
-    ["fecha", "hora", "fecha_atencion", "hora_atencion"].forEach((id) => {
-        const campo = document.getElementById(id);
-        if (campo) campo.required = mostrar;
-    });
-}
-
-// Enlazar el selector directamente y establecer su estado inicial.
-const selectorEstatusIncidente = document.getElementById("estatus");
-if (selectorEstatusIncidente) {
-    selectorEstatusIncidente.addEventListener("change", (evento) => {
-        toggleFechaAtencion(evento.target.value);
-    });
-    toggleFechaAtencion(selectorEstatusIncidente.value);
-}
-
-function fechaHoraISO(fecha, hora) {
-    if (!fecha || !hora) return null;
-    const valor = new Date(`${fecha}T${hora}`);
-    return Number.isNaN(valor.getTime()) ? null : valor.toISOString();
 }
 
 const materialPeligrosoValor = document.getElementById("material_peligroso").value;
@@ -2579,30 +2678,6 @@ if (lesiones.length > 0) {
     }
 }
 
-    const estatusGuardar = document.getElementById("estatus").value || "Activo";
-    const fechaHoraIncidenteGuardar = fechaHoraISO(
-        document.getElementById("fecha").value,
-        document.getElementById("hora").value
-    );
-    const fechaHoraAtencionGuardar = estatusGuardar === "Atendido"
-        ? fechaHoraISO(document.getElementById("fecha_atencion").value, document.getElementById("hora_atencion").value)
-        : null;
-
-    if (estatusGuardar === "Atendido" && !fechaHoraIncidenteGuardar) {
-        alert("Para registrar el incidente como Atendido, capture la fecha y la hora en que ocurrió.");
-        document.getElementById("fecha").focus();
-        return;
-    }
-    if (estatusGuardar === "Atendido" && !fechaHoraAtencionGuardar) {
-        alert("Para registrar el incidente como Atendido, capture la fecha y la hora de atención.");
-        document.getElementById("fecha_atencion").focus();
-        return;
-    }
-    if (fechaHoraAtencionGuardar && fechaHoraIncidenteGuardar && new Date(fechaHoraAtencionGuardar) < new Date(fechaHoraIncidenteGuardar)) {
-        alert("La fecha y hora de atención no pueden ser anteriores a las del incidente.");
-        return;
-    }
-
     // Supabase
    const { data: reporteInsertado, error } = await supabaseClient
     .from("reportes_accidentes")
@@ -2612,9 +2687,13 @@ if (lesiones.length > 0) {
             dictamen_no: document.getElementById("dictamen_no").value,
             fecha: document.getElementById("fecha").value,
             hora: document.getElementById("hora").value,
-            fecha_hora_incidente: fechaHoraIncidenteGuardar,
-            fecha_hora_atencion: fechaHoraAtencionGuardar,
-            estatus: estatusGuardar,
+            fecha_hora_incidente: (document.getElementById("fecha").value && document.getElementById("hora").value)
+                ? new Date(`${document.getElementById("fecha").value}T${document.getElementById("hora").value}:00`).toISOString()
+                : null,
+            estatus: document.getElementById("estatus_incidente")?.value || "Activo",
+            fecha_hora_atencion: (document.getElementById("estatus_incidente")?.value === "Atendido" && document.getElementById("fecha_hora_atencion")?.value)
+                ? new Date(document.getElementById("fecha_hora_atencion").value).toISOString()
+                : null,
             carretera: document.getElementById("carretera").value,
             tramo: document.getElementById("tramo").value,
             ruta: document.getElementById("ruta").value,
@@ -2623,6 +2702,9 @@ if (lesiones.length > 0) {
             tipo_hecho: tipoSeleccionado.startsWith("choque") ? "choque" : tipoSeleccionado,
             subtipo_hecho: subtipo_final, 
             foto_url: fotoUrl,
+            afectacion_circulacion: esCierreCirculacion ? (document.getElementById("afectacion_circulacion")?.value || null) : null,
+            sentido_afectado: esCierreCirculacion ? (document.getElementById("sentido_afectado")?.value || null) : null,
+            fecha_hora_restablecimiento: esCierreCirculacion && document.getElementById("fecha_hora_restablecimiento")?.value ? new Date(document.getElementById("fecha_hora_restablecimiento").value).toISOString() : null,
 
             heridos: heridos,
             fallecidos: fallecidos,
@@ -2639,8 +2721,19 @@ if (lesiones.length > 0) {
             estado: document.getElementById("estado").value,
             municipio: document.getElementById("municipio").value,
 
-centro_sict:
-document.getElementById("centro_sict")?.value || null
+            centro_sict:
+document.getElementById("centro_sict")?.value || null,
+            carretera_catalogo: document.getElementById("supervisa_select").value === "CAPUFE" ? (document.getElementById("carretera_catalogo")?.selectedOptions[0]?.textContent || null) : null,
+            unidad_regional: document.getElementById("supervisa_select").value === "CAPUFE" ? (document.getElementById("unidad_regional")?.value || null) : null,
+            tramo_catalogo: document.getElementById("supervisa_select").value === "CAPUFE" ? (document.getElementById("tramo_catalogo")?.selectedOptions[0]?.textContent || null) : null,
+            ruta_catalogo: document.getElementById("supervisa_select").value === "CAPUFE" ? (document.getElementById("ruta_catalogo")?.value || null) : null,
+            origen_solicitud: document.getElementById("supervisa_select").value === "CAPUFE" ? (document.getElementById("origen_solicitud")?.value || null) : null,
+            tipo_servicio_general: document.getElementById("supervisa_select").value === "CAPUFE" ? (document.getElementById("tipo_servicio_general")?.value || null) : null,
+            nombre_registra: document.getElementById("supervisa_select").value === "CAPUFE" ? (document.getElementById("registrado_por")?.value.trim() || null) : null,
+            conductor_usuario: document.getElementById("supervisa_select").value === "CAPUFE" ? (document.getElementById("conductor_usuario")?.value || null) : null,
+            telefono_usuario: document.getElementById("supervisa_select").value === "CAPUFE" ? (document.getElementById("telefono_usuario")?.value || null) : null,
+            empresa_razon_social: document.getElementById("supervisa_select").value === "CAPUFE" ? (document.getElementById("empresa_razon_social")?.value || null) : null,
+            observaciones_servicio: document.getElementById("observaciones_unicas")?.value.trim() || null
             
    }])
 
@@ -2667,6 +2760,13 @@ console.log(
     reporteInsertado
 );
 const reporteId = reporteInsertado.id;
+const instanciaGuardada = document.getElementById("supervisa_select").value;
+if (instanciaGuardada === "CENTRO_SICT" && reporteInsertado.folio_centro_sict) {
+    const panel = document.getElementById("folio_centro_sict_panel");
+    const valor = document.getElementById("folio_centro_sict_valor");
+    panel?.classList.remove("hidden");
+    if (valor) valor.textContent = reporteInsertado.folio_centro_sict;
+}
 
 await enviarAlertaCorreo({
 
@@ -2765,7 +2865,9 @@ for (let i = 1; i <= numVeh; i++) {
             color: document.getElementById(`color_${i}`)?.value,
             placas: document.getElementById(`placas_${i}`)?.value,
             procedencia: document.getElementById(`procedencia_${i}`)?.value,
-            direccion: document.getElementById(`direccion_${i}`)?.value
+            direccion: document.getElementById(`direccion_${i}`)?.value,
+            numero_identificacion: document.getElementById(`numid_${i}`)?.value || null,
+            camino_calle: document.getElementById(`camino_${i}`)?.value || null
         }])
         .select()
         .single();
@@ -2784,6 +2886,12 @@ for (let i = 1; i <= numVeh; i++) {
         .from("conductores")
         .insert([{
             vehiculo_id: vehiculoId,
+            nombre: document.getElementById(`nombre_${i}`)?.value || null,
+            domicilio: document.getElementById(`domicilio_${i}`)?.value || null,
+            fecha_nacimiento: document.getElementById(`fecha_nac_${i}`)?.value || null,
+            numero_licencia: document.getElementById(`num_lic_${i}`)?.value || null,
+            vehiculo_recogido_por: document.getElementById(`recogido_${i}`)?.value || null,
+            condicion_traslado: document.getElementById(`remolcado_${i}`)?.checked ? "Remolcado" : (document.getElementById(`manejado_${i}`)?.checked ? "Manejado" : null),
             sexo: document.getElementById(`sexo_${i}`)?.value,
            edad: document.getElementById(`edad_${i}`)?.value
     ? parseInt(document.getElementById(`edad_${i}`).value)
@@ -2832,11 +2940,194 @@ for (let i = 1; i <= numVeh; i++) {
 
 
 console.log("Reporte guardado con éxito.");
-
-alert("✅ Reporte guardado correctamente");
+mostrarComprobanteAccidente(reporteInsertado);
 
 // PDF
 
+}
+
+
+// ================================
+// COMPROBANTE, BÚSQUEDA Y EDICIÓN CONTROLADA
+// ================================
+let ultimoRegistroTicket = null;
+let registroEnEdicion = null;
+
+function textoSeguroTicket(valor) {
+    return (valor === null || valor === undefined || valor === "") ? "No especificado" : String(valor);
+}
+function etiquetaInstancia(valor) {
+    const etiquetas = {GN:"Guardia Nacional",CAPUFE:"CAPUFE",CENTRO_SICT:"Centro SICT",DGST:"Dirección General de Servicios Técnicos",AMIS:"AMIS",P_ESTATAL:"Policía Estatal",P_MUNICIPAL:"Policía Municipal"};
+    return etiquetas[valor] || valor || "No especificada";
+}
+function folioRegistro(registro) {
+    return registro.folio_centro_sict || registro.dictamen_no || registro.id;
+}
+function fechaLegible(valor) {
+    if (!valor) return "No especificada";
+    const d = new Date(valor);
+    return Number.isNaN(d.getTime()) ? String(valor) : d.toLocaleString("es-MX");
+}
+function mostrarComprobanteAccidente(registro) {
+    ultimoRegistroTicket = registro;
+    const folio = folioRegistro(registro);
+    const campos = [
+      ["Folio asignado",folio],["Institución",etiquetaInstancia(registro.instancia)],
+      ["Fecha del accidente",registro.fecha],["Hora",registro.hora],
+      ["Estado",registro.estado],["Municipio",registro.municipio],
+      ["Carretera",registro.carretera],["Tramo",registro.tramo],
+      ["Kilómetro",registro.kilometro],["Tipo de hecho",registro.subtipo_hecho || registro.tipo_hecho],
+      ["Causa",registro.causa],["Vehículos",registro.num_vehiculos],
+      ["Heridos",registro.heridos],["Fallecidos",registro.fallecidos],["Estatus",registro.estatus]
+    ];
+    document.getElementById("contenido_ticket").innerHTML =
+      `<div style="background:#611232;color:#fff;padding:13px;border-radius:7px;text-align:center;margin-bottom:12px"><small>FOLIO DE REGISTRO</small><div style="font-size:20px;font-weight:800;overflow-wrap:anywhere">${escapeHTML(folio)}</div></div>` +
+      `<div class="ticket-grid">${campos.map(([k,v])=>`<div class="ticket-dato"><small>${escapeHTML(k)}</small><strong>${escapeHTML(textoSeguroTicket(v))}</strong></div>`).join("")}</div>`;
+    document.getElementById("modal_comprobante").classList.add("visible");
+}
+function escapeHTML(v) {
+    return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+async function descargarTicketPDF() {
+    if (!ultimoRegistroTicket) return;
+    if (!window.PDFLib?.PDFDocument) { alert("No se pudo cargar el generador de PDF. Puede imprimir esta pantalla como alternativa."); return; }
+    const { PDFDocument, StandardFonts, rgb } = PDFLib;
+    const pdf = await PDFDocument.create();
+    const page = pdf.addPage([595.28, 841.89]);
+    const font = await pdf.embedFont(StandardFonts.Helvetica);
+    const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+    const r = ultimoRegistroTicket;
+    const draw = (txt,x,y,size=10,f=font,color=rgb(.16,.16,.16)) => page.drawText(String(txt ?? "No especificado").slice(0,100),{x,y,size,font:f,color});
+    page.drawRectangle({x:0,y:760,width:595.28,height:82, color:rgb(.38,.07,.20)});
+    draw("REGISTRO TÉCNICO DE ACCIDENTES",40,806,17,bold,rgb(1,1,1));
+    draw("COMPROBANTE DE REGISTRO",40,782,11,font,rgb(1,.88,.67));
+    draw("FOLIO ASIGNADO",40,725,9,bold,rgb(.45,.35,.18));
+    draw(folioRegistro(r),40,697,18,bold,rgb(.38,.07,.20));
+    const rows = [
+      ["Institución",etiquetaInstancia(r.instancia)],["Fecha del accidente",r.fecha],["Hora",r.hora],
+      ["Estado",r.estado],["Municipio",r.municipio],["Carretera",r.carretera],["Tramo",r.tramo],
+      ["Kilómetro",r.kilometro],["Tipo de hecho",r.subtipo_hecho || r.tipo_hecho],["Causa",r.causa],
+      ["Vehículos",r.num_vehiculos],["Heridos",r.heridos],["Fallecidos",r.fallecidos],["Estatus",r.estatus],
+      ["Fecha de registro",fechaLegible(r.created_at)]
+    ];
+    let y=655;
+    rows.forEach(([k,v],i)=>{ if(i%2===0) page.drawRectangle({x:35,y:y-7,width:525,height:25,color:rgb(.97,.96,.94)}); draw(k,45,y,9,bold); draw(textoSeguroTicket(v),220,y,9); y-=29; });
+    draw("Comprobante generado a partir de la información guardada en el sistema.",40,45,8,font,rgb(.4,.4,.4));
+    const bytes = await pdf.save();
+    const blob = new Blob([bytes],{type:"application/pdf"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href=url; a.download=`Comprobante_${folioRegistro(r).replace(/[^a-zA-Z0-9_-]/g,"_")}.pdf`; a.click();
+    URL.revokeObjectURL(url);
+}
+async function buscarRegistroPorFolio() {
+    const folio = document.getElementById("buscar_folio").value.trim();
+    const out = document.getElementById("resultado_busqueda_folio");
+    if (!folio) { alert("Escriba un folio para realizar la búsqueda."); return; }
+    out.classList.remove("hidden"); out.innerHTML = '<div class="estado-consulta">Buscando registro...</div>';
+    let registro = null, error = null;
+    const porFolioCentro = await supabaseClient.from("reportes_accidentes").select("*").eq("folio_centro_sict",folio).maybeSingle();
+    if (porFolioCentro.error) error = porFolioCentro.error;
+    registro = porFolioCentro.data;
+    if (!registro) {
+      const porDictamen = await supabaseClient.from("reportes_accidentes").select("*").eq("dictamen_no",folio).maybeSingle();
+      if (porDictamen.error) error = porDictamen.error;
+      registro = porDictamen.data;
+    }
+    if (error && !registro) { out.innerHTML=`<div class="estado-consulta">No fue posible consultar el registro: ${escapeHTML(error.message)}</div>`; return; }
+    if (!registro) { out.innerHTML='<div class="estado-consulta">No se encontró un registro con ese folio.</div>'; return; }
+    out.innerHTML = `<div class="estado-consulta"><strong>${escapeHTML(folioRegistro(registro))}</strong><br>${escapeHTML(etiquetaInstancia(registro.instancia))} · ${escapeHTML(registro.estado || "")} · ${escapeHTML(registro.fecha || "")}<br>Tipo: ${escapeHTML(registro.subtipo_hecho || registro.tipo_hecho || "")} · Estatus: ${escapeHTML(registro.estatus || "Activo")}<div style="margin-top:10px"><button type="button" class="btn-secundario" id="btn_abrir_edicion">EDITAR SEGUIMIENTO</button></div></div>`;
+    document.getElementById("btn_abrir_edicion").addEventListener("click",()=>abrirEdicionRegistro(registro));
+}
+function obtenerValorTipoEdicion(registro) {
+    const tipo = String(registro.tipo_hecho || "").toLowerCase();
+    const subtipo = String(registro.subtipo_hecho || "").toLowerCase();
+    if (tipo === "choque" || subtipo.startsWith("choque")) {
+      if (subtipo.includes("objeto fijo")) return "choque_objeto";
+      if (subtipo.includes("frente")) return "choque_frente";
+      if (subtipo.includes("lateral")) return "choque_lateral";
+      if (subtipo.includes("alcance")) return "choque_alcance";
+      if (subtipo.includes("estacionado")) return "choque_estacionado";
+      if (subtipo.includes("tren")) return "choque_tren";
+      if (subtipo.includes("bicicleta") || subtipo.includes("motocicleta")) return "choque_bici";
+      if (subtipo.includes("semoviente")) return "choque_semoviente";
+    }
+    if (tipo === "salidaCamino" || tipo === "salidacamino") return "salidaCamino";
+    if (tipo === "cierre_circulacion") return "cierre_circulacion";
+    if (tipo === "desprendimiento_remolque") return "desprendimiento_remolque";
+    if (tipo === "desprendimiento_neumatico") return "desprendimiento_neumatico";
+    if (tipo === "estallamiento_neumatico") return "estallamiento_neumatico";
+    if (tipo === "desprendimiento_eje") return "desprendimiento_eje";
+    if (tipo === "desprendimiento_flecha") return "desprendimiento_flecha";
+    if (tipo === "derrape_carga") return "derrape_carga";
+    if (tipo === "caidapasajero") return "caidaPasajero";
+    if (tipo === "atropellamiento") return "atropellamiento";
+    if (tipo === "incendio") return "incendio";
+    if (tipo === "volcadura") return "volcadura";
+    if (tipo === "derrape") return "derrape";
+    if (tipo === "otros") return "otros";
+    const opciones = Array.from(document.getElementById("tipohecho").options);
+    const porTexto = opciones.find(o => o.value && (o.text.toLowerCase() === subtipo || o.value.toLowerCase() === tipo));
+    return porTexto ? porTexto.value : (document.getElementById("tipohecho").querySelector(`option[value="${CSS.escape(tipo)}"]`) ? tipo : "otros");
+}
+
+function abrirEdicionRegistro(registro) {
+    registroEnEdicion = registro;
+    document.getElementById("edicion_id").value = registro.id;
+    document.getElementById("datos_fijos_edicion").innerHTML = `<strong>Folio:</strong> ${escapeHTML(folioRegistro(registro))}<br><strong>Institución:</strong> ${escapeHTML(etiquetaInstancia(registro.instancia))}<br><strong>Fecha:</strong> ${escapeHTML(registro.fecha || "")} · <strong>Ubicación:</strong> ${escapeHTML([registro.municipio,registro.estado].filter(Boolean).join(", "))}`;
+    document.getElementById("editar_heridos").value = registro.heridos ?? 0;
+    document.getElementById("editar_fallecidos").value = registro.fallecidos ?? 0;
+    const selectorTipoEdicion = document.getElementById("editar_tipo_hecho");
+    selectorTipoEdicion.innerHTML = document.getElementById("tipohecho").innerHTML;
+    selectorTipoEdicion.value = obtenerValorTipoEdicion(registro);
+    document.getElementById("editar_causa").value = registro.causa ?? "";
+    document.getElementById("editar_observaciones").value = registro.observaciones_servicio ?? "";
+    document.getElementById("editar_vehiculos").value = registro.num_vehiculos ?? 0;
+    document.getElementById("editar_estatus").value = registro.estatus || "Activo";
+    document.getElementById("editar_fecha_atencion").value = registro.fecha_hora_atencion ? new Date(registro.fecha_hora_atencion).toISOString().slice(0,16) : "";
+    actualizarBloqueFechaAtencionEdicion();
+    document.getElementById("modal_edicion").classList.add("visible");
+}
+function actualizarBloqueFechaAtencionEdicion() {
+    const atendido = document.getElementById("editar_estatus").value === "Atendido";
+    document.getElementById("bloque_fecha_atencion_edicion").classList.toggle("hidden",!atendido);
+    document.getElementById("editar_fecha_atencion").required = atendido;
+}
+async function guardarEdicionRegistro() {
+    if (!registroEnEdicion) return;
+    const heridos = Number(document.getElementById("editar_heridos").value);
+    const fallecidos = Number(document.getElementById("editar_fallecidos").value);
+    const vehiculos = Number(document.getElementById("editar_vehiculos").value);
+    if (![heridos,fallecidos,vehiculos].every(v=>Number.isInteger(v)&&v>=0)) { alert("Heridos, fallecidos y vehículos deben ser números enteros iguales o mayores a cero."); return; }
+    const estatus = document.getElementById("editar_estatus").value;
+    const fechaAtencion = document.getElementById("editar_fecha_atencion").value;
+    if (estatus === "Atendido") {
+      if (!fechaAtencion) { alert("Indique la fecha y hora de atención."); return; }
+      if (registroEnEdicion.fecha_hora_incidente && new Date(fechaAtencion) < new Date(registroEnEdicion.fecha_hora_incidente)) { alert("La fecha de atención no puede ser anterior al incidente."); return; }
+    }
+    const usuario = document.getElementById("editar_usuario").value.trim();
+    if (!usuario) { alert("Indique quién realiza la actualización."); document.getElementById("editar_usuario").focus(); return; }
+    const tipoEdicion = document.getElementById("editar_tipo_hecho").value;
+    if (!tipoEdicion) { alert("Seleccione el tipo de hecho."); document.getElementById("editar_tipo_hecho").focus(); return; }
+    const textoTipoEdicion = document.getElementById("editar_tipo_hecho").selectedOptions[0]?.text || "";
+    const tipoNormalizado = tipoEdicion.startsWith("choque") ? "choque" : tipoEdicion;
+    const mismoTipo = tipoEdicion === obtenerValorTipoEdicion(registroEnEdicion);
+    const subtipoActualizado = mismoTipo && registroEnEdicion.subtipo_hecho
+      ? registroEnEdicion.subtipo_hecho
+      : textoTipoEdicion;
+    const antes = {heridos:registroEnEdicion.heridos,fallecidos:registroEnEdicion.fallecidos,tipo_hecho:registroEnEdicion.tipo_hecho,subtipo_hecho:registroEnEdicion.subtipo_hecho,causa:registroEnEdicion.causa,observaciones_servicio:registroEnEdicion.observaciones_servicio,num_vehiculos:registroEnEdicion.num_vehiculos,estatus:registroEnEdicion.estatus,fecha_hora_atencion:registroEnEdicion.fecha_hora_atencion};
+    const cambios = {heridos,fallecidos,tipo_hecho:tipoNormalizado,subtipo_hecho:subtipoActualizado,causa:document.getElementById("editar_causa").value.trim() || null,observaciones_servicio:document.getElementById("editar_observaciones").value.trim() || null,num_vehiculos:vehiculos,estatus,fecha_hora_atencion:estatus==="Atendido" ? new Date(fechaAtencion).toISOString() : null};
+    const boton = document.getElementById("btn_guardar_edicion"); boton.disabled=true; boton.textContent="GUARDANDO...";
+    try {
+      const {data,error} = await supabaseClient.from("reportes_accidentes").update(cambios).eq("id",registroEnEdicion.id).select("*").single();
+      if (error) throw error;
+      const {error:histError} = await supabaseClient.from("historial_actualizaciones_accidentes").insert([{reporte_id:registroEnEdicion.id,folio:folioRegistro(registroEnEdicion),usuario_actualiza:usuario,datos_anteriores:antes,datos_nuevos:cambios}]);
+      document.getElementById("modal_edicion").classList.remove("visible");
+      alert(histError ? "La actualización se guardó, pero no se pudo registrar el historial. Revise que haya ejecutado el SQL complementario." : "Actualización guardada correctamente y agregada al historial.");
+      document.getElementById("resultado_busqueda_folio").innerHTML="";
+      document.getElementById("buscar_folio").value="";
+    } catch(err) {
+      alert("No se pudo actualizar el registro: "+err.message);
+    } finally { boton.disabled=false; boton.textContent="GUARDAR ACTUALIZACIÓN"; }
 }
 
 function setNow() {
@@ -2854,7 +3145,88 @@ document.addEventListener("DOMContentLoaded", () => {
     const selInstancia = document.getElementById("supervisa_select");
     const secGN = document.getElementById("seccion_gn");
     const bloquePDF = document.getElementById("bloque_pdf");
-    const btn = document.getElementById("btnPrincipal"); 
+    const btn = document.getElementById("btnPrincipal");
+    const panelFolio = document.getElementById("folio_centro_sict_panel");
+    const contenedorRegistrado = document.getElementById("contenedor_registrado_por");
+    const inputRegistrado = document.getElementById("registrado_por");
+    const actualizarCamposInstitucion = () => {
+        const esCentro = selInstancia.value === "CENTRO_SICT";
+        const esCapufe = selInstancia.value === "CAPUFE";
+        const campoDictamen = document.getElementById("dictamen_no");
+        const contenedorDictamen = document.getElementById("dictamen_no_contenedor");
+        panelFolio?.classList.toggle("hidden", !esCentro);
+        contenedorDictamen?.classList.toggle("hidden", esCentro);
+        if (campoDictamen) {
+            if (esCentro) {
+                // dictamen_no sigue siendo obligatorio en la base; se asigna una clave interna
+                // no visible para el usuario. El folio oficial se genera en Supabase.
+                if (!campoDictamen.value || !campoDictamen.value.startsWith("CSICT-INT-")) {
+                    const idInterno = (window.crypto && crypto.randomUUID)
+                        ? crypto.randomUUID()
+                        : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+                    campoDictamen.value = `CSICT-INT-${idInterno}`;
+                }
+                campoDictamen.required = false;
+                campoDictamen.disabled = true;
+            } else {
+                if (campoDictamen.value.startsWith("CSICT-INT-")) campoDictamen.value = "";
+                campoDictamen.disabled = false;
+                campoDictamen.required = true;
+            }
+        }
+        document.getElementById("campos_no_gn")?.classList.toggle("hidden", !esCapufe);
+        document.getElementById("detalle_vehicular_capufe")?.classList.toggle("hidden", !esCapufe);
+        contenedorRegistrado?.classList.toggle("hidden", !esCapufe);
+        if (inputRegistrado) inputRegistrado.required = esCapufe;
+    };
+    selInstancia.addEventListener("change", actualizarCamposInstitucion);
+    actualizarCamposInstitucion();
+
+    // Mostrar fecha/hora de atención únicamente cuando el estatus sea Atendido.
+    const estatusIncidente = document.getElementById("estatus_incidente");
+    const contenedorFechaAtencion = document.getElementById("contenedor_fecha_hora_atencion");
+    const fechaHoraAtencion = document.getElementById("fecha_hora_atencion");
+    const actualizarCamposEstatus = () => {
+        const atendido = estatusIncidente?.value === "Atendido";
+        contenedorFechaAtencion?.classList.toggle("hidden", !atendido);
+        if (fechaHoraAtencion) {
+            fechaHoraAtencion.required = atendido;
+            if (!atendido) fechaHoraAtencion.value = "";
+        }
+    };
+    estatusIncidente?.addEventListener("change", actualizarCamposEstatus);
+    actualizarCamposEstatus();
+
+    const tipoHechoControl = document.getElementById("tipohecho");
+    const bloqueCierre = document.getElementById("bloque_cierre_circulacion");
+    const tipoManifestacionWrap = document.getElementById("tipo_manifestacion_wrap");
+    const tipoManifestacion = document.getElementById("tipo_manifestacion");
+    const causaOtroWrap = document.getElementById("causa_cierre_otro_wrap");
+    const causaOtro = document.getElementById("causa_cierre_otro");
+    const actualizarCierre = () => {
+        const esCierre = tipoHechoControl?.value === "cierre_circulacion";
+        bloqueCierre?.classList.toggle("hidden", !esCierre);
+        if (!esCierre) {
+            const tipoCausaControl = document.getElementById("tipo_causa");
+            if (tipoCausaControl?.value.startsWith("cierre_")) tipoCausaControl.value = "";
+            if (tipoManifestacion) tipoManifestacion.value = "";
+            tipoManifestacionWrap?.classList.add("hidden");
+            if (causaOtro) causaOtro.value = "";
+            causaOtroWrap?.classList.add("hidden");
+        }
+    };
+    const actualizarCausaCierre = () => {
+        const valorCausa = document.getElementById("tipo_causa")?.value || "";
+        const esManifestacion = valorCausa === "cierre_manifestacion";
+        const esOtra = valorCausa === "cierre_otro";
+        tipoManifestacionWrap?.classList.toggle("hidden", !esManifestacion);
+        causaOtroWrap?.classList.toggle("hidden", !esOtra);
+        if (tipoManifestacion) tipoManifestacion.required = esManifestacion;
+        if (causaOtro) causaOtro.required = esOtra;
+    };
+    tipoHechoControl?.addEventListener("change", () => { actualizarCierre(); toggleTipoCausa(document.getElementById("tipo_causa")); });
+    document.getElementById("tipo_causa")?.addEventListener("change", actualizarCausaCierre);
+    actualizarCierre();
 
     selInstancia.addEventListener("change", () => {
         const isGN = selInstancia.value === "GN";
@@ -2907,7 +3279,6 @@ document.addEventListener("DOMContentLoaded", () => {
         AMIS: `AMIS-${year}-001`,
         P_ESTATAL: `ESTATAL-${year}-001`,
         P_MUNICIPAL: `MUNICIPAL-${year}-001`,
-        CENTRO_SICT: `SICT-${year}-001`
     };
 
     campo.placeholder =
@@ -2958,6 +3329,261 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 });
+
+
+document.addEventListener("DOMContentLoaded", () => {
+ document.getElementById("btn_buscar_folio")?.addEventListener("click",buscarRegistroPorFolio);
+ document.getElementById("buscar_folio")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();buscarRegistroPorFolio();}});
+ document.getElementById("btn_descargar_ticket")?.addEventListener("click",descargarTicketPDF);
+ document.getElementById("btn_cerrar_ticket")?.addEventListener("click",()=>document.getElementById("modal_comprobante").classList.remove("visible"));
+ document.getElementById("btn_cancelar_edicion")?.addEventListener("click",()=>document.getElementById("modal_edicion").classList.remove("visible"));
+ document.getElementById("btn_guardar_edicion")?.addEventListener("click",guardarEdicionRegistro);
+ document.getElementById("editar_estatus")?.addEventListener("change",actualizarBloqueFechaAtencionEdicion);
+});
 </script>
+
+<script>
+// Catálogo CAPUFE: carga, relación carretera-tramo-ruta y sincronización con el guardado.
+document.addEventListener("DOMContentLoaded", async () => {
+  const instancia = document.getElementById("supervisa_select");
+  const panelNoGN = document.getElementById("campos_no_gn");
+  const ubicacionGN = document.getElementById("ubicacion_gn_base");
+  const ubicacionCapufe = document.getElementById("ubicacion_capufe_catalogo");
+  const road = document.getElementById("carretera_catalogo");
+  const tramo = document.getElementById("tramo_catalogo");
+  const unidad = document.getElementById("unidad_regional");
+  const ruta = document.getElementById("ruta_catalogo");
+  const carreteraOriginal = document.getElementById("carretera");
+  const tramoOriginal = document.getElementById("tramo");
+  const rutaOriginal = document.getElementById("ruta");
+
+  if (!instancia || !panelNoGN || !road || !tramo || !unidad || !ruta) return;
+
+  const toggle = () => {
+    const isCapufe = instancia.value === "CAPUFE";
+    panelNoGN.classList.toggle("hidden", !isCapufe);
+    // Los campos de carretera y tramo de captura libre permanecen visibles también para CAPUFE.
+    // El catálogo es opcional y sólo sirve para autocompletar los campos de texto.
+    if (ubicacionGN) ubicacionGN.classList.remove("hidden");
+    if (ubicacionCapufe) ubicacionCapufe.classList.toggle("hidden", !isCapufe);
+    if (rutaOriginal) rutaOriginal.readOnly = false;
+  };
+  instancia.addEventListener("change", toggle);
+  toggle();
+
+  // Parser CSV que respeta comillas, comas y saltos de línea dentro de campos.
+  const parseCSV = (input) => {
+    const rows = [];
+    let row = [], field = "", quoted = false;
+    for (let i = 0; i < input.length; i++) {
+      const ch = input[i];
+      if (ch === '"') {
+        if (quoted && input[i + 1] === '"') { field += '"'; i++; }
+        else quoted = !quoted;
+      } else if (ch === "," && !quoted) {
+        row.push(field); field = "";
+      } else if ((ch === "\n" || ch === "\r") && !quoted) {
+        if (ch === "\r" && input[i + 1] === "\n") i++;
+        row.push(field); field = "";
+        if (row.some(v => v.trim() !== "")) rows.push(row);
+        row = [];
+      } else field += ch;
+    }
+    row.push(field);
+    if (row.some(v => v.trim() !== "")) rows.push(row);
+    return rows;
+  };
+
+  const resetSelection = () => {
+    tramo.innerHTML = '<option value="">Primero seleccione una carretera...</option>';
+    unidad.value = "";
+    ruta.value = "";
+    if (carreteraOriginal) carreteraOriginal.value = "";
+    if (tramoOriginal) tramoOriginal.value = "";
+    if (rutaOriginal) rutaOriginal.value = "";
+    const rutaCatalogo = document.getElementById("ruta_catalogo");
+    if (rutaCatalogo) rutaCatalogo.value = "";
+  };
+
+  try {
+    const response = await fetch("./Catalogo_CAPUFE_Resumido.csv", { cache: "no-store" });
+    if (!response.ok) throw new Error(`No se pudo cargar el CSV (HTTP ${response.status})`);
+    const csvText = (await response.text()).replace(/^\uFEFF/, "");
+    const parsed = parseCSV(csvText);
+    if (parsed.length < 2) throw new Error("El catálogo CSV está vacío o no tiene registros.");
+
+    const headers = parsed.shift().map(h => h.trim());
+    const required = ["CARRETERA_CAPUFE", "UNIDAD", "NOMBRES_RED_VIAL", "RUTA"];
+    const missing = required.filter(h => !headers.includes(h));
+    if (missing.length) throw new Error(`Faltan columnas en el CSV: ${missing.join(", ")}`);
+
+    const rows = parsed.map(values => {
+      const item = {};
+      headers.forEach((header, index) => item[header] = (values[index] || "").trim());
+      return item;
+    }).filter(item => item.CARRETERA_CAPUFE);
+
+    if (!rows.length) throw new Error("No se encontraron carreteras válidas en el CSV.");
+
+    // Evitar duplicar opciones si el usuario cambia de institución o se reinicializa el bloque.
+    road.innerHTML = '<option value="">Seleccione carretera...</option>';
+    rows.forEach((item, index) => {
+      const option = document.createElement("option");
+      option.value = String(index);
+      option.textContent = item.CARRETERA_CAPUFE;
+      road.appendChild(option);
+    });
+
+    road.addEventListener("change", () => {
+      resetSelection();
+      if (road.value === "") return;
+      const item = rows[Number(road.value)];
+      if (!item) return;
+
+      unidad.value = item.UNIDAD || "";
+      if (carreteraOriginal) carreteraOriginal.value = item.CARRETERA_CAPUFE;
+
+      const tramos = (item.NOMBRES_RED_VIAL || "")
+        .split("|").map(value => value.trim())
+        .filter(value => value && value.toUpperCase() !== "N/D");
+      const rutas = (item.RUTA || "")
+        .split("|").map(value => value.trim())
+        .filter(value => value && value.toUpperCase() !== "N/D");
+
+      tramos.forEach((nombreTramo, index) => {
+        const option = document.createElement("option");
+        option.value = String(index);
+        option.textContent = nombreTramo;
+        // Relación: rutas en igual número se emparejan por posición; una ruta aplica a todos.
+        // Si el catálogo trae cantidades distintas y varias rutas, se conserva la lista sin inventar correspondencias.
+        if (rutas.length === tramos.length) option.dataset.ruta = rutas[index];
+        else if (rutas.length === 1) option.dataset.ruta = rutas[0];
+        else option.dataset.ruta = rutas.join(" | ");
+        option.dataset.nombreTramo = nombreTramo;
+        tramo.appendChild(option);
+      });
+
+      if (tramos.length === 0) {
+        tramo.innerHTML = '<option value="">No hay tramos registrados para esta carretera</option>';
+      }
+    });
+
+    tramo.addEventListener("change", () => {
+      const selected = tramo.selectedOptions && tramo.selectedOptions[0];
+      if (!selected || !selected.dataset.nombreTramo) {
+        ruta.value = "";
+        if (tramoOriginal) tramoOriginal.value = "";
+        if (rutaOriginal) rutaOriginal.value = "";
+        return;
+      }
+      const selectedTramo = selected.dataset.nombreTramo;
+      const selectedRoute = selected.dataset.ruta || "";
+      ruta.value = selectedRoute;
+      if (tramoOriginal) tramoOriginal.value = selectedTramo;
+      if (rutaOriginal) rutaOriginal.value = selectedRoute;
+      const rutaCatalogo = document.getElementById("ruta_catalogo");
+      if (rutaCatalogo) rutaCatalogo.value = selectedRoute;
+    });
+
+    resetSelection();
+    console.info(`Catálogo CAPUFE cargado: ${rows.length} carreteras.`);
+  } catch (error) {
+    console.error("Error al cargar el catálogo CAPUFE:", error);
+    const note = document.createElement("p");
+    note.textContent = `No se pudo cargar el catálogo de carreteras y tramos. ${error.message}. Verifique que Catalogo_CAPUFE_Resumido.csv esté en la misma carpeta que el HTML.`;
+    note.style.color = "#ffdca8";
+    note.setAttribute("role", "alert");
+    panelNoGN.appendChild(note);
+  }
+});
+
+</script>
+
+<script>
+
+// Distribuye Tipo de hecho, Tipo de causa y Estatus en tres columnas equilibradas.
+(function organizarHechoCausaEstatus(){
+  const mover = () => {
+    const ficha = document.getElementById('seccion_estatus_incidente');
+    const tipoHecho = document.getElementById('tipohecho');
+    const tipoCausa = document.getElementById('tipo_causa');
+    const bloqueCausas = document.getElementById('bloque_causas');
+    const bloqueConductor = document.getElementById('bloque_conductor');
+    const otroCirc = document.getElementById('otro-circ');
+    const estatus = document.getElementById('estatus_incidente');
+    const fechaAtencion = document.getElementById('contenedor_fecha_hora_atencion');
+    if (!ficha || !tipoHecho || !tipoCausa || !estatus || !bloqueCausas || !bloqueConductor || !otroCirc) return;
+    if (ficha.querySelector('.incidente-causa-row')) return;
+
+    const fila = document.createElement('div');
+    fila.className = 'incidente-causa-row';
+    fila.setAttribute('aria-label','Tipo de hecho, tipo de causa y estatus');
+    const colHecho = document.createElement('div');
+    const colCausa = document.createElement('div');
+    const colEstatus = document.createElement('div');
+    colEstatus.className = 'columna-estatus';
+    fila.append(colHecho,colCausa,colEstatus);
+
+    const campoHecho = tipoHecho.parentElement;
+    campoHecho.remove();
+    colHecho.appendChild(campoHecho);
+    const etiquetaCausa = tipoCausa.previousElementSibling;
+    if (etiquetaCausa && etiquetaCausa.tagName === 'LABEL') colCausa.appendChild(etiquetaCausa);
+    colCausa.appendChild(tipoCausa);
+    colCausa.append(bloqueCausas,bloqueConductor,otroCirc);
+
+    const campoEstatus = estatus.closest('.campo-estatus') || estatus.parentElement;
+    campoEstatus.remove();
+    colEstatus.appendChild(campoEstatus);
+    if (fechaAtencion) {
+      fechaAtencion.classList.add('campo-atencion');
+      colEstatus.appendChild(fechaAtencion);
+    }
+
+    const bloqueOriginal = ficha.querySelector('.bloque-estatus-original');
+    if (bloqueOriginal) bloqueOriginal.remove();
+    const nota = ficha.querySelector('.nota-estatus');
+    ficha.insertBefore(fila, nota || null);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',mover,{once:true});
+  else mover();
+})();
+
+</script>
+
+<div class="modal-acc" id="modal_comprobante" role="dialog" aria-modal="true" aria-labelledby="titulo_comprobante">
+ <div class="contenido-modal">
+  <h2 id="titulo_comprobante">Comprobante de registro</h2>
+  <p>El accidente se guardó correctamente. Este comprobante contiene el folio asignado y los datos principales del registro.</p>
+  <div id="contenido_ticket"></div>
+  <div class="acciones-modal">
+   <button type="button" class="btn-secundario" id="btn_descargar_ticket">DESCARGAR PDF</button>
+   <button type="button" class="btn-secundario" id="btn_cerrar_ticket">CERRAR</button>
+  </div>
+ </div>
+</div>
+<div class="modal-acc" id="modal_edicion" role="dialog" aria-modal="true" aria-labelledby="titulo_edicion">
+ <div class="contenido-modal">
+  <h2 id="titulo_edicion">Actualizar seguimiento del accidente</h2>
+  <div id="datos_fijos_edicion" class="estado-consulta"></div>
+  <input type="hidden" id="edicion_id">
+  <label for="editar_heridos">Heridos</label><input type="number" min="0" step="1" id="editar_heridos">
+  <label for="editar_fallecidos">Fallecidos</label><input type="number" min="0" step="1" id="editar_fallecidos">
+  <label for="editar_tipo_hecho">Tipo de hecho</label><select id="editar_tipo_hecho"></select>
+  <label for="editar_causa">Causa</label><textarea id="editar_causa" rows="2"></textarea>
+  <label for="editar_observaciones">Observaciones</label><textarea id="editar_observaciones" rows="3" placeholder="Actualice las observaciones del incidente"></textarea>
+  <label for="editar_vehiculos">Número de vehículos</label><input type="number" min="0" step="1" id="editar_vehiculos">
+  <label for="editar_estatus">Estatus</label>
+  <select id="editar_estatus"><option value="Activo">Activo</option><option value="Atendido">Atendido</option></select>
+  <div id="bloque_fecha_atencion_edicion" class="hidden"><label for="editar_fecha_atencion">Fecha y hora de atención</label><input type="datetime-local" id="editar_fecha_atencion"></div>
+  <label for="editar_usuario">Nombre de quien realiza la actualización</label><input type="text" id="editar_usuario" placeholder="Nombre y área">
+  <p style="font-size:12px;color:#666">Desde esta pantalla se pueden actualizar heridos, fallecidos, tipo de hecho, causa, observaciones, número de vehículos y estatus. Los demás datos originales permanecen sin cambios.</p>
+  <div class="acciones-modal">
+   <button type="button" class="btn-secundario" id="btn_cancelar_edicion">CANCELAR</button>
+   <button type="button" class="btn-secundario" id="btn_guardar_edicion">GUARDAR ACTUALIZACIÓN</button>
+  </div>
+ </div>
+</div>
+
 </body>
 </html>
